@@ -1,0 +1,108 @@
+<!-- ================= Thème clair / sombre (partagé par toutes les pages) =================
+     Inclus en tête de <head> : le thème est posé avant le premier rendu (pas de flash).
+     Les pages gardent leurs couleurs claires comme valeurs de repli ; ce fichier ne
+     définit QUE les valeurs sombres, sous :root[data-theme="dark"].                    -->
+<script>
+/* Thème appliqué avant le premier rendu (pas de flash blanc). Auto = réglage du système. */
+(function(){
+  var K = 'pf-theme', mode = null;
+  try { mode = localStorage.getItem(K); } catch(e){}
+  var mq = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+  function apply(){
+    var m = mode || 'auto';
+    var dark = m === 'dark' || (m === 'auto' && mq && mq.matches);
+    document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+  }
+  apply();
+  window.pfTheme = {
+    get: function(){ return mode || 'auto'; },
+    set: function(v){
+      mode = (v === 'auto') ? null : v;
+      try { if(mode) localStorage.setItem(K, mode); else localStorage.removeItem(K); } catch(e){}
+      apply(); document.dispatchEvent(new Event('pf-theme'));
+    }
+  };
+  if(mq && mq.addEventListener) mq.addEventListener('change', function(){
+    if(!mode){ apply(); document.dispatchEvent(new Event('pf-theme')); } });
+})();
+</script>
+<script>
+/* Sélecteur Auto / Clair / Sombre. pfThemeMount(élément, 'float') l'ajoute dans un bandeau ;
+   les boutons déjà présents dans la page ([data-theme-set]) sont câblés automatiquement.
+   Événement 'pf-theme' sur document à chaque changement (pour redessiner ce qui est
+   coloré en JS, comme le calendrier). */
+var PF_THEME_SEG = '<div class="theme-seg" role="group" aria-label="Thème d&#39;affichage">\n        <button type="button" data-theme-set="auto" title="Suit le réglage de ton ordinateur">\n          <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="5.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M7 1.75a5.25 5.25 0 0 1 0 10.5z" fill="currentColor"/></svg><span>Auto</span></button>\n        <button type="button" data-theme-set="light" title="Thème clair">\n          <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="2.75" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M7 .9v1.6M7 11.5v1.6M.9 7h1.6M11.5 7h1.6M2.7 2.7l1.1 1.1M10.2 10.2l1.1 1.1M2.7 11.3l1.1-1.1M10.2 3.8l1.1-1.1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg><span>Clair</span></button>\n        <button type="button" data-theme-set="dark" title="Thème sombre">\n          <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M11.9 8.6A5.25 5.25 0 0 1 5.4 2.1a5.25 5.25 0 1 0 6.5 6.5z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg><span>Sombre</span></button>\n      </div>';
+function pfThemeSync(){
+  var m = window.pfTheme ? pfTheme.get() : 'auto';
+  document.querySelectorAll('[data-theme-set]').forEach(function(b){
+    b.setAttribute('aria-pressed', b.getAttribute('data-theme-set') === m ? 'true' : 'false'); });
+}
+function pfThemeWire(){
+  document.querySelectorAll('[data-theme-set]').forEach(function(b){
+    if (b.__pf) return; b.__pf = true;
+    b.addEventListener('click', function(){ if (window.pfTheme) pfTheme.set(b.getAttribute('data-theme-set')); });
+  });
+  pfThemeSync();
+}
+function pfThemeMount(el, cls){
+  if (!el || el.querySelector('.theme-seg')) return;
+  el.insertAdjacentHTML(cls === 'float' ? 'afterbegin' : 'beforeend', PF_THEME_SEG);
+  if (cls) el.querySelector('.theme-seg').classList.add(cls);
+  pfThemeWire();
+}
+document.addEventListener('pf-theme', pfThemeSync);
+document.addEventListener('DOMContentLoaded', pfThemeWire);
+</script>
+<style>
+  /* ================= Thème sombre =================
+     Les variables du thème clair ne sont pas redéfinies : leurs valeurs de repli
+     (écrites dans chaque règle) gardent le rendu clair strictement identique.
+     Le sombre part d'une encre violette (pas de noir pur), surfaces en 3 niveaux,
+     texte jamais en blanc pur pour limiter l'éblouissement en longue session.  */
+  :root{color-scheme:light}
+  :root[data-theme="dark"]{
+    color-scheme:dark;
+    --ink:#ECE9FF; --muted:#A7A1CB; --line:#2C2650; --violet-900:#ECE9FF;
+    --violet-050:#211A45; --violet-150:#3B307E; --violet-400:#7C68E8;
+    --violet-600:#7357FF; --violet-700:#C2B6FF;
+    --amber:#F2B866; --amber-bg:#3A2A12; --green:#72D9B1; --green-bg:#11382D;
+    --red:#FF92A7; --red-bg:#3F1627;
+    --page:#0D0A1F; --surface:#16112D; --surface-2:#1A1535; --surface-3:#221C42;
+    --grid:#262046; --grid-half:#1D183B; --faint:#655E8C;
+    --amber-wash:#2A2011; --red-wash:#2C1221; --red-line:#5C2639; --amber-line:#5C4319; --green-line:#1F5B48;
+    --shadow-rgb:0,0,0; --brand-deep:#5A40EA; --accent-tx:#AB9CFF;
+    --mast-a:#211861; --mast-b:#4632C2;
+    --ghost-bg:#EAE5FF; --ghost-tx:#1E1650; --ghost-block-bg:#FFE0E8;
+    --gh-ok:#0B6E51; --gh-warn:#8A4B00; --gh-block:#AE2039; --tip-bg:#2B2459;
+    --why-warn:#F2B866; --why-block:#FF9DB0;
+    --drop-ok:#72D9B1; --drop-warn:#F2B866; --drop-block:#FF9DB0;
+    scrollbar-color:#3A3366 #0D0A1F;
+  }
+
+  /* Champs de saisie sans fond explicite : sinon le navigateur impose son gris */
+  :root[data-theme="dark"] textarea,:root[data-theme="dark"] select,
+  :root[data-theme="dark"] input:not([type=checkbox]):not([type=radio]){background-color:var(--surface-2)}
+
+  /* Sélecteur de thème (bandeau) */
+  .theme-seg{margin-left:auto;display:inline-flex;gap:2px;padding:3px;border-radius:10px;
+    background:rgba(255,255,255,.12)}
+  .theme-seg button{display:inline-flex;align-items:center;gap:6px;border:0;background:transparent;
+    color:#fff;opacity:.78;font-family:var(--body);font-size:12.5px;font-weight:600;padding:5px 10px;
+    border-radius:8px;cursor:pointer;transition:background .15s ease-out,opacity .15s ease-out}
+  .theme-seg button:hover{opacity:1;background:rgba(255,255,255,.10)}
+  .theme-seg button[aria-pressed="true"]{opacity:1;background:rgba(255,255,255,.22)}
+  .theme-seg svg{flex:none}
+  @media(max-width:560px){ .theme-seg button span{display:none} .theme-seg button{padding:6px 8px} }
+  /* Signature du bandeau : logo · séparateur · nom de l'outil · (thème à droite) */
+  .brandbar{display:flex;align-items:center;gap:14px;margin:0 0 22px;min-height:30px}
+  .brand-logo{display:block;height:22px;width:auto;flex:none}
+  .brand-sep{width:1px;height:20px;background:rgba(255,255,255,.34);flex:none}
+  .brand-app{font-family:var(--body);font-size:13.5px;font-weight:600;letter-spacing:.005em;
+    color:rgba(255,255,255,.88);white-space:nowrap}
+  .brandbar .theme-seg{margin-left:auto}
+  @media(max-width:560px){
+    .brandbar{gap:10px;margin-bottom:16px}
+    .brand-logo{height:19px}
+    .brand-sep,.brand-app{display:none}
+  }
+</style>

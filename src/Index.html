@@ -1,0 +1,1336 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<?!= include_('Theme') ?>
+<?!= include_('DataCache') ?>
+<base target="_top">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Instrument+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --violet-900:#1E1650; --violet-700:#3D2BA8; --violet-600:#6B4EFF;
+    --violet-400:#9C86FF; --violet-150:#E4DDFF; --violet-050:#F5F2FF;
+    --ink:#1E1650; --muted:#6E6893; --line:#E7E2FA;
+    --amber:#A25B00; --amber-bg:#FFF4E0;
+    --green:#0B7355; --green-bg:#DFF5EE;
+    --red:#B3253C; --red-bg:#FDEAEE;
+    --display:"Bricolage Grotesque",system-ui,sans-serif;
+    --body:"Instrument Sans",system-ui,sans-serif;
+    --mono:"IBM Plex Mono",ui-monospace,monospace;
+    --r:14px;
+    --shadow:0 1px 2px rgba(var(--shadow-rgb,30,22,80),.04),0 8px 24px -12px rgba(var(--shadow-rgb,30,22,80),.18);
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--page,var(--violet-050));color:var(--ink);
+    font-family:var(--body);font-size:15px;line-height:1.55}
+  :focus-visible{outline:2px solid var(--violet-600);outline-offset:2px;border-radius:4px}
+
+  .masthead{background:var(--mast-a,#3D2BA8);
+    background-image:
+      repeating-linear-gradient(to right,rgba(255,255,255,.10) 0 1px,transparent 1px 84px),
+      repeating-linear-gradient(to bottom,rgba(255,255,255,.06) 0 1px,transparent 1px 38px),
+      linear-gradient(120deg,var(--mast-a,#3D2BA8),var(--mast-b,#6B4EFF));
+    color:#fff;padding:34px 0 30px}
+  .inner{max-width:1080px;margin:0 auto;padding:0 22px}
+  .eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.16em;
+    text-transform:uppercase;color:#E4DDFF;margin:0 0 10px}
+  .masthead h1{font-family:var(--display);font-weight:700;font-size:clamp(26px,4vw,38px);
+    line-height:1.08;letter-spacing:-.02em;margin:0 0 10px;max-width:16ch}
+  .masthead p{margin:0;color:#DCD4FF;font-size:15px;max-width:62ch}
+
+  .page{max-width:1080px;margin:0 auto;padding:26px 22px 210px}
+  .panel{background:var(--surface,#fff);border:1px solid var(--line);border-radius:var(--r);
+    box-shadow:var(--shadow);padding:22px;margin-bottom:18px}
+  .panel-hd{display:flex;align-items:baseline;gap:12px;margin-bottom:16px}
+  .panel-hd h2{font-family:var(--display);font-weight:700;font-size:17px;
+    letter-spacing:-.01em;margin:0}
+  .panel-hd .aside{margin-left:auto;font-family:var(--mono);font-size:11px;
+    letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+
+  label{display:block;font-size:13px;font-weight:600;margin-bottom:6px;color:var(--violet-900)}
+  .req{color:var(--accent-tx,#6B4EFF)}
+  .opt{font-weight:400;color:var(--muted);font-size:12px}
+  input[type=text],input[type=number],input[type=date],input[type=time],select,textarea{
+    width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;
+    font-size:15px;font-family:inherit;color:var(--ink);background:var(--surface,#fff)}
+  input[type=number],input[type=date],input[type=time]{font-family:var(--mono);font-size:14px}
+  textarea{min-height:70px;resize:vertical}
+  input::placeholder,textarea::placeholder{color:var(--faint,#A9A3C6)}
+  input:hover,select:hover,textarea:hover{border-color:var(--violet-400)}
+  input:focus,select:focus,textarea:focus{outline:none;border-color:var(--violet-600);
+    box-shadow:0 0 0 3px var(--violet-150)}
+  .hint{font-size:12px;color:var(--muted);margin-top:5px}
+  .grid{display:grid;gap:16px}
+  .g3{grid-template-columns:repeat(3,1fr)}
+  .g2{grid-template-columns:repeat(2,1fr)}
+  .repbox{display:flex;gap:11px;align-items:flex-start;margin-top:16px;padding:13px 15px;
+    border:1px solid var(--line);border-radius:10px;cursor:pointer;font-weight:400}
+  .repbox:hover{border-color:var(--violet-400)}
+  .repbox input{width:17px;height:17px;margin:2px 0 0;accent-color:var(--violet-600);flex:none}
+  .repbox b{font-size:14px}
+  .repbox .hint{margin-top:3px}
+
+  .rule{background:var(--violet-050);border:1px solid var(--line);border-radius:10px;
+    padding:11px 14px;font-size:13px;color:var(--violet-700);margin-top:16px}
+
+  .daychips{display:flex;gap:8px;flex-wrap:wrap}
+  .daychip{font-family:var(--body);font-size:13px;font-weight:600;color:var(--violet-700);
+    background:var(--surface,#fff);border:1px solid var(--line);border-radius:999px;
+    padding:7px 15px;cursor:pointer}
+  .daychip[aria-pressed="true"]{background:var(--violet-600);border-color:var(--violet-600);color:#fff}
+
+  .ldrs{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
+  .ldrchip{display:inline-flex;align-items:center;gap:8px;background:var(--violet-050);
+    border:1px solid var(--line);border-radius:999px;padding:6px 8px 6px 14px;font-size:13px}
+  .ldrchip button{background:none;border:0;padding:0;width:18px;height:18px;cursor:pointer;
+    color:var(--muted);font-size:13px;line-height:1;border-radius:50%;font-family:var(--body)}
+  .ldrchip button:hover{background:var(--red-bg);color:var(--red)}
+
+  .toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:16px}
+  .chip{font-family:var(--body);font-size:13px;font-weight:600;color:var(--violet-700);
+    background:var(--violet-050);border:1px solid var(--line);border-radius:999px;
+    padding:7px 15px;cursor:pointer;transition:background .12s,color .12s,border-color .12s}
+  .chip:hover{border-color:var(--violet-400)}
+  .chip[aria-pressed="true"]{background:var(--violet-600);border-color:var(--violet-600);color:#fff}
+  .search{flex:1;min-width:210px}
+
+  .pickbar{display:flex;align-items:center;gap:16px;margin-bottom:12px;padding:0 2px}
+  .pickbar button{background:none;border:0;padding:0;cursor:pointer;font-family:var(--body);
+    font-size:12.5px;font-weight:600;color:var(--accent-tx,#6B4EFF)}
+  .pickbar button:hover{text-decoration:underline}
+  .pickbar span{margin-left:auto;font-family:var(--mono);font-size:11px;color:var(--muted)}
+
+  .team{border:1px solid var(--line);border-radius:11px;margin-bottom:9px;
+    background:var(--surface,#fff);overflow:hidden}
+  .team.sel{border-color:var(--violet-400)}
+  .team-hd{display:flex;align-items:center;gap:12px;width:100%;text-align:left;
+    padding:12px 15px 12px 0;background:none;border:0;cursor:pointer;font-family:inherit}
+  .rail{width:5px;align-self:stretch;background:var(--violet-150);flex:none}
+  .team.sel .rail{background:var(--violet-600)}
+  .team-site{font-family:var(--mono);font-size:11px;letter-spacing:.1em;
+    text-transform:uppercase;color:var(--muted);min-width:96px}
+  .team-name{font-weight:600;font-size:15px}
+  .team-count{font-family:var(--mono);font-size:12px;color:var(--muted);margin-left:auto}
+  .pill{font-family:var(--mono);font-size:12px;background:var(--violet-600);
+    color:#fff;border-radius:999px;padding:2px 9px}
+  .caret{color:var(--violet-400);font-size:12px;transition:transform .18s;flex:none}
+  .team.open .caret{transform:rotate(90deg)}
+  .team-bd{display:none;padding:4px 15px 15px 20px;border-top:1px solid var(--line)}
+  .team.open .team-bd{display:block}
+  .bulk{display:flex;gap:16px;padding:10px 0 8px}
+  .lnk{background:none;border:0;padding:0;cursor:pointer;font-family:var(--body);
+    font-size:12px;font-weight:600;color:var(--accent-tx,#6B4EFF)}
+  .lnk:hover{text-decoration:underline}
+  .people{display:grid;grid-template-columns:repeat(auto-fill,minmax(252px,1fr));gap:2px}
+  .person{display:flex;align-items:center;gap:10px;padding:7px 9px;
+    border-radius:8px;cursor:pointer}
+  .person:hover{background:var(--violet-050)}
+  .person input{width:16px;height:16px;margin:0;accent-color:var(--violet-600);flex:none}
+  .person .nm{font-size:14px}
+  .person .agg{margin-left:auto;font-family:var(--mono);font-size:10px;letter-spacing:.06em;
+    text-transform:uppercase;color:var(--violet-700);background:var(--violet-050);
+    border:1px solid var(--line);border-radius:5px;padding:2px 6px;white-space:nowrap}
+
+  .note{border-radius:10px;padding:12px 14px;font-size:13px;margin-top:14px;display:none}
+  .note.info{display:block;background:var(--violet-050);color:var(--violet-700)}
+  .note.warn{display:block;background:var(--amber-bg);color:var(--amber)}
+  .note.err{display:block;background:var(--red-bg);color:var(--red)}
+
+  .dock{position:fixed;left:0;right:0;bottom:0;background:var(--surface,#fff);
+    border-top:1px solid var(--line);box-shadow:0 -8px 30px -18px rgba(var(--shadow-rgb,30,22,80),.5);
+    padding:14px 0 15px}
+  .dock-in{max-width:1080px;margin:0 auto;padding:0 22px;
+    display:flex;gap:22px;align-items:center;flex-wrap:wrap}
+  .preview{flex:1;min-width:280px}
+  .preview-hd{display:flex;align-items:baseline;gap:10px;margin-bottom:7px;
+    font-family:var(--mono);font-size:11px;letter-spacing:.1em;
+    text-transform:uppercase;color:var(--muted)}
+  .preview-hd .total{margin-left:auto;color:var(--violet-700);font-weight:500}
+  .track{display:flex;gap:4px;align-items:stretch;height:44px;padding:5px;
+    background:var(--violet-050);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+  .slot{flex:1;min-width:34px;border-radius:6px;background:var(--violet-600);color:#fff;
+    display:flex;align-items:center;justify-content:center;
+    font-family:var(--mono);font-size:11px;animation:pop .18s ease-out}
+  .slot.extra{background:var(--violet-400)}
+  .slot.more{background:var(--violet-150);color:var(--violet-700)}
+  .track.empty{background-image:repeating-linear-gradient(135deg,var(--violet-050) 0 7px,#EFEAFF 7px 14px);
+    align-items:center;justify-content:center}
+  .track.empty span{font-family:var(--mono);font-size:11px;letter-spacing:.08em;
+    text-transform:uppercase;color:var(--faint,#A9A3C6)}
+  @keyframes pop{from{opacity:0;transform:scaleY(.5)}to{opacity:1;transform:scaleY(1)}}
+
+  .tally{display:flex;gap:20px;flex-wrap:wrap}
+  .tally div{min-width:64px}
+  .tally .k{font-family:var(--mono);font-size:10px;letter-spacing:.1em;
+    text-transform:uppercase;color:var(--muted);display:block}
+  .tally .v{font-family:var(--display);font-weight:700;font-size:19px;
+    line-height:1.25;display:block}
+  .tally .v.sm{font-size:13px;font-family:var(--body);font-weight:600}
+
+  .send{background:var(--violet-600);color:#fff;border:0;border-radius:11px;
+    padding:13px 28px;font-family:var(--body);font-size:15px;font-weight:600;cursor:pointer;
+    transition:background .14s,transform .08s}
+  .send:hover:not(:disabled){background:var(--brand-deep,#3D2BA8)}
+  .send:active:not(:disabled){transform:translateY(1px)}
+  .send:disabled{background:var(--violet-150);color:#9B93C4;cursor:not-allowed}
+
+  .tabs{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:18px}
+  .tab{background:rgba(255,255,255,.14);border:0;color:#fff;font-family:var(--body);
+    font-size:13px;font-weight:600;padding:8px 16px;border-radius:8px;cursor:pointer}
+  .tab[aria-selected="true"]{background:var(--surface,#fff);color:var(--violet-700)}
+
+  /* ---- Grille facon Google Calendar ---- */
+  .cal{display:grid;grid-template-columns:56px repeat(7,minmax(0,1fr));gap:0;
+    border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--surface,#fff);
+    align-items:start}
+  .cal .hd{font-family:var(--body);font-size:11px;letter-spacing:.06em;
+    text-transform:uppercase;color:var(--muted);text-align:center;
+    padding:9px 2px 7px;background:var(--surface,#fff);border-left:1px solid var(--line);
+    border-bottom:1px solid var(--line);line-height:1.5}
+  .cal .hd:first-child{border-left:0}
+  .cal .hd b{display:block;font-size:20px;font-weight:500;letter-spacing:-.01em;
+    text-transform:none;color:var(--ink);margin-top:1px}
+  .cal .hd.off{background:var(--surface-2,#FBFAFE)}
+  .cal .hd.off b,.cal .hd.off{color:var(--faint,#B4AFCD)}
+  .cal .hd.today b{background:var(--violet-600);color:#fff;border-radius:50%;
+    width:34px;height:34px;line-height:34px;margin:1px auto 0}
+
+  .col{position:relative;background:var(--surface,#fff);border-left:1px solid var(--line);
+    min-height:var(--h);overflow:hidden}
+  .col.off{background:var(--surface-2,#FBFAFE)}
+  .col.today{background:var(--surface-2,#FBFAFF)}
+  .grid-h{position:absolute;left:0;right:0;border-top:1px solid var(--line)}
+  .grid-h.half{border-top-style:dotted;border-top-color:var(--grid,#F0EDFA)}
+  .band{position:absolute;left:0;right:0;pointer-events:none;background:rgba(110,104,147,.045)}
+  .hours{position:relative;min-height:var(--h);background:var(--surface,#fff)}
+  .hours span{position:absolute;right:9px;top:0;font-size:11px;color:var(--muted);
+    transform:translateY(-7px);background:var(--surface,#fff);padding:0 1px}
+
+  .nowline{position:absolute;left:0;right:0;height:2px;background:#E5484D;z-index:8;
+    pointer-events:none}
+  .nowline::before{content:'';position:absolute;left:-4px;top:-3px;width:8px;height:8px;
+    border-radius:50%;background:#E5484D}
+
+  /* Evenements : aplat colore, texte blanc — en attente = contour */
+  .ev{position:absolute;border-radius:5px;padding:3px 7px;overflow:hidden;
+    border:1px solid transparent;display:flex;flex-direction:column;gap:0;cursor:pointer;
+    transition:filter .12s,box-shadow .12s}
+  .ev:hover{filter:brightness(1.06);box-shadow:0 2px 10px rgba(var(--shadow-rgb,30,22,80),.28);z-index:6}
+  .ev .t{font-size:11px;opacity:.92;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+    order:2}
+  .ev .n{font-size:12.5px;font-weight:600;line-height:1.3;overflow:hidden;
+    text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;
+    order:1}
+  .ev .a{font-size:10.5px;opacity:.9;margin-top:auto;white-space:nowrap;overflow:hidden;
+    text-overflow:ellipsis;order:3}
+  .ev .mx{font-weight:700}
+  .ev.small{padding:2px 7px}
+  .ev.small .n{-webkit-line-clamp:1;font-size:11.5px}
+  .ev.small .a{display:none}
+  .ev.dim{opacity:.3}
+  .ev.mine{box-shadow:inset 3px 0 0 rgba(255,255,255,.85)}
+
+  .calwrap{display:grid;grid-template-columns:186px minmax(0,1fr);gap:20px;align-items:start}
+  .filters{position:sticky;top:14px}
+  .filters .ftitle{font-family:var(--mono);font-size:10px;letter-spacing:.12em;
+    text-transform:uppercase;color:var(--muted);margin-bottom:10px}
+  .filters label{display:flex;align-items:center;gap:9px;padding:7px 9px;border-radius:8px;
+    cursor:pointer;font-size:14px;font-weight:500;user-select:none;margin-bottom:2px}
+  .filters label:hover{background:var(--violet-050)}
+  .filters input{width:16px;height:16px;margin:0;accent-color:var(--violet-600);flex:none}
+  .filters .n{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .filters .cnt{font-family:var(--mono);font-size:11px;color:var(--muted)}
+  .filters label.zero .n{color:var(--faint,#B4AFCD)}
+  .filters .fsep{height:1px;background:var(--line);margin:16px 0 14px}
+  .filters .fdot{width:9px;height:9px;border-radius:3px;flex:none}
+  .filters label{gap:8px}
+
+  .filters .fbtns{display:flex;gap:12px;margin-top:10px;padding:0 9px}
+  .filters .fbtns button{background:none;border:0;padding:0;cursor:pointer;
+    font-family:var(--body);font-size:12px;font-weight:600;color:var(--accent-tx,#6B4EFF)}
+  .filters .fbtns button:hover{text-decoration:underline}
+  @media(max-width:860px){
+    .calwrap{grid-template-columns:1fr}
+    .filters{position:static}
+    .filters label{display:inline-flex;margin-right:6px}
+  }
+
+  .navweek{display:flex;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap}
+  .navweek .lbl{font-family:var(--mono);font-size:12px;color:var(--muted)}
+  .btn{background:var(--surface,#fff);color:var(--violet-700);border:1px solid var(--line);border-radius:10px;
+    padding:9px 16px;font-family:var(--body);font-size:14px;font-weight:600;cursor:pointer}
+  .btn:hover{border-color:var(--violet-400)}
+  .legend{display:flex;gap:12px;flex-wrap:wrap;margin-top:14px;font-size:12px;
+    color:var(--muted);align-items:center}
+  .legend .lg-t{font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase}
+  .legend i{width:13px;height:13px;border-radius:4px;display:inline-block;
+    vertical-align:-2px;margin-right:5px;border:1px solid var(--line)}
+
+  .focusbar{background:var(--violet-050);border:1px solid var(--line);border-radius:10px;
+    padding:11px 14px;font-size:13px;color:var(--violet-700);margin-bottom:14px}
+  .focusbar b{font-weight:600}
+
+  .modal{position:fixed;inset:0;background:rgba(var(--shadow-rgb,30,22,80),.42);display:flex;
+    align-items:center;justify-content:center;padding:20px;z-index:60}
+  .sheetbox{background:var(--surface,#fff);border-radius:16px;max-width:520px;width:100%;max-height:88vh;
+    overflow:auto;padding:24px;box-shadow:0 24px 60px -20px rgba(var(--shadow-rgb,30,22,80),.5)}
+  .sheetbox h3{font-family:var(--display);font-weight:700;font-size:19px;margin:0 0 4px}
+  .sheetbox .sub{font-family:var(--mono);font-size:12px;color:var(--muted);margin-bottom:16px}
+  .agblock{border:1px solid;border-radius:10px;margin-bottom:10px;overflow:hidden}
+  .agh{font-family:var(--mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;
+    padding:7px 12px;font-weight:500}
+  .agl{padding:9px 12px;font-size:14px;line-height:1.7}
+  .agl .meta{font-family:var(--mono);font-size:10px;color:var(--muted)}
+
+  .state{padding:60px 22px;text-align:center;color:var(--muted);font-family:var(--mono);
+    font-size:12px;letter-spacing:.1em;text-transform:uppercase}
+  .done{background:var(--surface,#fff);border:1px solid var(--line);border-radius:var(--r);
+    box-shadow:var(--shadow);padding:44px 26px;text-align:center}
+  .done .mark{width:46px;height:46px;border-radius:50%;background:var(--green-bg);
+    color:var(--green);display:flex;align-items:center;justify-content:center;
+    font-size:22px;margin:0 auto 16px}
+  .done h2{font-family:var(--display);font-weight:700;font-size:22px;margin:0 0 8px}
+  .done .meta{font-family:var(--mono);font-size:12px;color:var(--muted);margin-bottom:6px}
+
+  /* ---- Formulaire v2 : etapes, cartes d'organisation, recapitulatif ---- */
+  .fm-step{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+  .fm-step h2{font-family:var(--display);font-weight:700;font-size:17px;letter-spacing:-.01em;margin:0}
+  .fm-step .aside{margin-left:auto;font-family:var(--mono);font-size:11px;letter-spacing:.1em;
+    text-transform:uppercase;color:var(--muted)}
+  .fm-num{width:26px;height:26px;border-radius:50%;background:var(--violet-600);color:#fff;
+    display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;flex:none}
+  .fm-dur{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .fm-dur-other{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--muted)}
+  .fm-dur-other input{width:84px}
+  .fm-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+  .fm-card{display:flex;flex-direction:column;gap:6px;text-align:left;background:var(--surface,#fff);
+    border:1.5px solid var(--line);border-radius:14px;padding:16px 18px;cursor:pointer;
+    font-family:var(--body);color:var(--ink);transition:border-color .12s,background .12s,box-shadow .12s}
+  .fm-card:hover{border-color:var(--violet-400)}
+  .fm-card.on{border-color:var(--violet-600);background:var(--violet-050);
+    box-shadow:0 0 0 3px var(--violet-150)}
+  .fm-card b{font-family:var(--display);font-size:16px}
+  .fm-card span{font-size:13.5px;color:var(--ink);line-height:1.45}
+  .fm-card em{font-style:normal;font-size:12.5px;color:var(--muted)}
+  .fm-subbox{margin-top:16px;padding:16px 18px;border:1px solid var(--line);border-radius:12px;
+    background:var(--surface-2,#FCFBFF)}
+  .fm-radios{display:flex;flex-direction:column;gap:8px}
+  .fm-inline{flex-direction:row;flex-wrap:wrap}
+  .fm-radio{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1px solid var(--line);
+    border-radius:10px;background:var(--surface,#fff);cursor:pointer;font-weight:400;margin:0}
+  .fm-radio:hover{border-color:var(--violet-400)}
+  .fm-radio input[type=radio]{width:16px;height:16px;margin:2px 0 0;accent-color:var(--violet-600);flex:none}
+  .fm-radio b{display:block;font-size:14px;color:var(--ink)}
+  .fm-radio span span{display:block;font-size:12.5px;color:var(--muted);margin-top:2px}
+  .fm-radio input[type=number],.fm-radio input[type=time]{width:auto;display:inline-block;
+    padding:4px 8px;margin:0 4px;font-size:13px}
+  .fm-radio.sm{flex:1;min-width:220px}
+  .fm-check{display:flex;gap:10px;align-items:flex-start;margin-top:12px;cursor:pointer;font-weight:400}
+  .fm-check input{width:17px;height:17px;margin:2px 0 0;accent-color:var(--violet-600);flex:none}
+  .fm-check b{display:block;font-size:14px}
+  .fm-check input[type=time]{width:auto;display:inline-block;padding:4px 8px;margin:0 4px;font-size:13px}
+  .fm-check span span{display:block;font-size:12.5px;color:var(--muted)}
+  .fm-radios + .fm-when,.fm-when{margin-top:14px}
+  .fm-recap{border-color:var(--violet-400)}
+  .fm-sentence{font-size:16px;line-height:1.6;margin:0 0 12px;color:var(--ink)}
+  .fm-sentence b{color:var(--violet-700)}
+  .fm-empty{margin:0;color:var(--muted);font-size:14px}
+  .fm-groups{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 12px}
+  .fm-groups span{display:flex;flex-direction:column;background:var(--violet-050);
+    border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:12.5px;color:var(--muted)}
+  .fm-groups b{font-size:13.5px;color:var(--ink)}
+  .fm-ok{font-size:13.5px;color:var(--green);font-weight:600}
+  .fm-list{margin:6px 0 0;padding-left:18px}
+  .fm-short{flex:1;min-width:240px;display:flex;flex-direction:column;gap:2px}
+  .fm-short b{font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;
+    color:var(--muted);font-weight:500}
+  .fm-short span{font-size:14.5px;font-weight:600;color:var(--ink)}
+  .fm-short em{font-style:normal;font-size:12.5px;color:var(--amber);font-weight:600}
+  .page{padding-bottom:140px}
+
+  @media(max-width:760px){
+    .g3,.g2{grid-template-columns:1fr}
+    .team-site{display:none}
+    .dock-in{gap:14px}
+    .tally{gap:14px}
+    .send{width:100%}
+  }
+  @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+<?!= include_('Dashboard') ?>
+<?!= include_('CalendarCore') ?>
+</head>
+<body>
+
+<header class="masthead">
+  <div class="inner">
+    <?!= include_('Brand') ?>
+    <h1>Demande de planning formation</h1>
+    <p>Décris ce dont tu as besoin en 6 questions. Un récapitulatif te montre exactement
+       ce que le WFM va comprendre avant l'envoi, puis il te renvoie un planning à confirmer.</p>
+    <div class="tabs">
+      <button class="tab" id="tab-form" aria-selected="true">Ma demande</button>
+      <button class="tab" id="tab-cal" aria-selected="false">Calendrier des formations</button>
+      <button class="tab" id="tab-stats" aria-selected="false">Statistiques</button>
+    </div>
+  </div>
+</header>
+
+<main class="page">
+  <div id="app" class="state">Chargement de l'effectif...</div>
+  <div id="calview" style="display:none"></div>
+  <div id="statview" style="display:none"></div>
+</main>
+
+<script>
+var DATA = [], SEL = {}, siteFilter = 'ALL', RULES = null, PREF_DAYS = [];
+var LEADERS = [];   // adresses des team leaders a mettre dans la boucle
+var DAYNAMES = {1:'Lundi',2:'Mardi',3:'Mercredi',4:'Jeudi',5:'Vendredi',6:'Samedi',7:'Dimanche'};
+
+/* Règles et effectif calculés par le serveur avec la page : le formulaire est
+   utilisable tout de suite (avant : deux appels l'un après l'autre). */
+var PF_BOOT = <?!= boot ?>;
+if (PF_BOOT && PF_BOOT.rules && PF_BOOT.experts){
+  RULES = PF_BOOT.rules; DATA = PF_BOOT.experts;
+  // Différé : le reste du script (variables plus bas) doit être lu avant le premier rendu.
+  setTimeout(function(){ render(); warmUp(); }, 0);
+} else {
+  google.script.run.withSuccessHandler(function(r){
+    RULES = r;
+    google.script.run.withSuccessHandler(function(rows){ DATA = rows; render(); warmUp(); })
+      .withFailureHandler(fail).getExperts();
+  }).withFailureHandler(fail).getSchedulingRules();
+}
+
+/* Pendant que le formulaire est rempli : calendrier de la semaine et statistiques. */
+function warmUp(){
+  setTimeout(function(){
+    pfPrefetch('getWeekPublic', [mondayOf(new Date())]);
+    var p = dashRange(DASH.days);
+    setTimeout(function(){ pfPrefetch('trainingStatsPublic', [p.from, p.to, DASH.site]); }, 1500);
+  }, 600);
+}
+
+function fail(e){
+  var app = document.getElementById('app');
+  app.className = '';
+  app.innerHTML = '<div class="panel"><div class="note err">Impossible de charger : '
+    + esc(e.message) + '. Previens le WFM.</div></div>';
+}
+function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g,function(c){
+  return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+function key(p){ return p.site+'||'+p.team+'||'+p.name; }
+function selected(){ return DATA.filter(function(p){ return SEL[key(p)]; }); }
+
+/* ================= Formulaire de demande (v2 : on demande l'intention) =================
+   Le manager decrit CE QU'IL VEUT (tous ensemble, en groupes, en parcours),
+   l'outil le reformule en francais avant l'envoi. C'est cette phrase que le WFM
+   lit en premier : plus de traduction implicite, donc plus de malentendu. */
+
+var INTENT = { format: null, groupBy: 'count', groupCount: 2, onePerDay: false,
+               sessions: 2, seriesGroups: 'all', when: 'window', timeMode: 'free' };
+var JOURS_LONG = ['dimanche','lundi','mardi','mercredi','jeudi','vendredi','samedi'];
+var MOIS_LONG = ['janvier','février','mars','avril','mai','juin','juillet','août','septembre',
+                 'octobre','novembre','décembre'];
+
+function render(){
+  var sites = [];
+  DATA.forEach(function(p){ if(sites.indexOf(p.site)<0) sites.push(p.site); });
+  sites.sort();
+
+  var h = ''
+  /* ---- 1. La formation ---- */
+  + '<section class="panel">'
+  +   '<div class="fm-step"><span class="fm-num">1</span><h2>La formation</h2></div>'
+  +   '<div class="grid g2">'
+  +     '<div><label for="formation">Nom de la formation <span class="req">*</span></label>'
+  +       '<input type="text" id="formation" maxlength="200" placeholder="Ex. Prise en main du nouvel outil"></div>'
+  +     '<div><label for="type">Type de séance <span class="req">*</span></label>'
+  +       '<select id="type">'
+  +         ['Formation','E-learning','Atelier pratique','Brief produit','Onboarding',
+             'Réunion d\'équipe','Réunion trimestrielle','Autre'].map(function(t){
+              return '<option>'+t+'</option>'; }).join('')
+  +       '</select></div>'
+  +   '</div>'
+  +   '<div id="otherbox" style="display:none;margin-top:16px">'
+  +     '<label for="otype">Précise le type de séance <span class="req">*</span></label>'
+  +     '<input type="text" id="otype" maxlength="90" placeholder="Ex. Table ronde, Debrief incident"></div>'
+  +   '<div id="linkbox" style="display:none;margin-top:16px">'
+  +     '<label for="elink">Lien vers le e-learning <span class="req">*</span></label>'
+  +     '<input type="url" id="elink" maxlength="500" placeholder="https://...">'
+  +     '<div class="hint">Il sera joint à l\'invitation agenda de chaque participant.</div></div>'
+  +   '<div style="margin-top:16px"><label>Durée d\'une séance <span class="req">*</span></label>'
+  +     '<div class="fm-dur" id="durchips">'
+  +       [30,45,60,90,120].map(function(m){
+            return '<button type="button" class="daychip" data-dur="'+m+'">'+fmtDur(m)+'</button>'; }).join('')
+  +       '<span class="fm-dur-other"><input type="number" id="duration" min="5" step="5" value="45"> min</span>'
+  +     '</div></div>'
+  + '</section>'
+
+  /* ---- 2. Les participants ---- */
+  + '<section class="panel">'
+  +   '<div class="fm-step"><span class="fm-num">2</span><h2>Les participants</h2>'
+  +     '<span class="aside">' + DATA.length + ' experts actifs</span></div>'
+  +   '<div class="toolbar">'
+  +     '<button type="button" class="chip" data-site="ALL" aria-pressed="true">Tous les sites</button>';
+  sites.forEach(function(s){
+    h += '<button type="button" class="chip" data-site="'+esc(s)+'" aria-pressed="false">'+esc(s)+'</button>';
+  });
+  h +=   '<input type="text" class="search" id="q" placeholder="Rechercher une personne...">'
+  +   '</div>'
+  +   '<div class="pickbar"><button type="button" id="all-on">Tout cocher</button>'
+  +     '<button type="button" id="all-off">Tout décocher</button><span id="shown"></span></div>'
+  +   '<div id="teams"></div><div id="note" class="note"></div>'
+  + '</section>'
+
+  /* ---- 3. Organisation : LA question qui levait l'ambiguite ---- */
+  + '<section class="panel">'
+  +   '<div class="fm-step"><span class="fm-num">3</span><h2>Comment les participants suivent-ils la formation ?</h2></div>'
+  +   '<div class="fm-cards">'
+  +     fmCard('all', 'Tous ensemble, en une fois',
+               'Une seule séance réunit tout le monde.', 'Ex. un all hands de 45 min')
+  +     fmCard('groups', 'En plusieurs groupes',
+               'Chaque personne vient <b>une seule fois</b>, dans son groupe.',
+               'Ex. 69 personnes en 2 groupes, un groupe par jour')
+  +     fmCard('series', 'En parcours de plusieurs séances',
+               'Chaque personne suit <b>toutes</b> les séances, une par jour.',
+               'Ex. un onboarding en 3 matinées')
+  +   '</div>'
+  +   '<div id="fm-sub"></div>'
+  + '</section>'
+
+  /* ---- 4. Quand ---- */
+  + '<section class="panel">'
+  +   '<div class="fm-step"><span class="fm-num">4</span><h2>Quand ?</h2></div>'
+  +   '<div class="fm-radios">'
+  +     '<label class="fm-radio"><input type="radio" name="when" value="date"> <span><b>Un jour précis</b>'
+  +       '<span>Toutes les séances ont lieu ce jour-là.</span></span></label>'
+  +     '<label class="fm-radio"><input type="radio" name="when" value="window" checked> <span><b>Sur une période</b>'
+  +       '<span>Le WFM choisit les meilleurs créneaux entre deux dates.</span></span></label>'
+  +   '</div>'
+  +   '<div id="when-date" class="fm-when"><label for="dateOne">Date</label>'
+  +     '<input type="date" id="dateOne"></div>'
+  +   '<div id="when-window" class="fm-when">'
+  +     '<div class="grid g2"><div><label for="dateStart">Entre le</label><input type="date" id="dateStart"></div>'
+  +       '<div><label for="dateEnd">et le</label><input type="date" id="dateEnd"></div></div>'
+  +     '<div style="margin-top:14px"><label>Jours possibles <span class="opt">(facultatif)</span></label>'
+  +       '<div class="daychips" id="daychips"></div>'
+  +       '<div class="hint" id="days-hint"></div></div>'
+  +   '</div>'
+  +   '<div style="margin-top:16px"><label>Horaire</label>'
+  +     '<div class="fm-radios fm-inline">'
+  +       '<label class="fm-radio sm"><input type="radio" name="tmode" value="free" checked> <span><b>Au choix du WFM</b>'
+  +         '<span>Entre ' + esc(RULES.start) + ' et ' + esc(RULES.end) + '</span></span></label>'
+  +       '<label class="fm-radio sm"><input type="radio" name="tmode" value="from"> <span><b>À partir de</b>'
+  +         '<input type="time" id="prefTime" step="900" value="' + esc(RULES.start) + '"></span></label>'
+  +     '</div></div>'
+  +   '<label class="fm-check" style="margin-top:16px"><input type="checkbox" id="lunch">'
+  +     '<span><b>Inclure une pause déjeuner</b><span>Pas de séance de ' + esc(pauseDef().start)
+  +     ' à ' + esc(pauseDef().end) + '. Une formation de plus d\'1 h est coupée en deux autour de la pause.'
+  +     '</span></span></label>'
+  + '</section>'
+
+  /* ---- 5. En copie et precisions ---- */
+  + '<section class="panel">'
+  +   '<div class="fm-step"><span class="fm-num">5</span><h2>Qui mettre en copie ?</h2></div>'
+  +   '<label for="ldr">Team leaders concernés <span class="req">*</span></label>'
+  +   '<input type="text" id="ldr" placeholder="prenom.nom@example.com puis Entrée">'
+  +   '<div class="hint">Ils reçoivent la proposition et la confirmation en copie. '
+  +     'Les invitations agenda ne sont envoyées qu\'aux participants.</div>'
+  +   '<div class="ldrs" id="ldrs"></div>'
+  +   '<div style="margin-top:16px"><label for="comment">Autre chose à savoir ? <span class="opt">(facultatif)</span></label>'
+  +     '<textarea id="comment" maxlength="2000" placeholder="Ex. Marie est en congés le 12. Le groupe du site C doit passer avant celui du site A."></textarea></div>'
+  + '</section>'
+
+  /* ---- 6. Recapitulatif : ce que le WFM va comprendre ---- */
+  + '<section class="panel fm-recap">'
+  +   '<div class="fm-step"><span class="fm-num">6</span><h2>Vérifie ta demande</h2></div>'
+  +   '<p class="hint" style="margin:-4px 0 12px">C\'est exactement ce que le WFM lira. '
+  +     'Si la phrase ne correspond pas à ce que tu veux, modifie les réponses au-dessus.</p>'
+  +   '<div id="recap"></div>'
+  + '</section>';
+
+  var app = document.getElementById('app');
+  app.className = '';
+  app.innerHTML = h;
+
+  var auj = isoD(new Date());
+  ['dateOne','dateStart','dateEnd'].forEach(function(id){ document.getElementById(id).min = auj; });
+
+  // Jours possibles (vide = jours de formation habituels)
+  var dc = document.getElementById('daychips');
+  [1,2,3,4,5].forEach(function(d){
+    var b = document.createElement('button');
+    b.type='button'; b.className='daychip'; b.textContent=DAYNAMES[d];
+    b.setAttribute('aria-pressed','false'); b.setAttribute('data-d',d);
+    b.onclick = function(){
+      var on = b.getAttribute('aria-pressed')==='true';
+      b.setAttribute('aria-pressed', on?'false':'true');
+      PREF_DAYS = [].slice.call(dc.querySelectorAll('[aria-pressed="true"]'))
+                    .map(function(x){ return +x.getAttribute('data-d'); });
+      renderRecap();
+    };
+    dc.appendChild(b);
+  });
+  document.getElementById('days-hint').textContent = 'Sans sélection : '
+    + RULES.days.map(function(d){ return DAYNAMES[d].toLowerCase(); }).join(', ') + '.';
+
+  // Duree : raccourcis + saisie libre
+  var syncDur = function(){
+    var v = +document.getElementById('duration').value;
+    document.querySelectorAll('[data-dur]').forEach(function(b){
+      b.setAttribute('aria-pressed', (+b.getAttribute('data-dur') === v) ? 'true' : 'false'); });
+  };
+  document.querySelectorAll('[data-dur]').forEach(function(b){
+    b.onclick = function(){ document.getElementById('duration').value = b.getAttribute('data-dur');
+      syncDur(); renderRecap(); };
+  });
+  document.getElementById('duration').addEventListener('input', function(){ syncDur(); renderRecap(); });
+  syncDur();
+
+  // Cartes d'organisation
+  document.querySelectorAll('[data-fmt]').forEach(function(c){
+    c.onclick = function(){ INTENT.format = c.getAttribute('data-fmt'); renderSub(); renderRecap(); };
+  });
+  document.querySelectorAll('input[name="when"]').forEach(function(r){
+    r.onchange = function(){ INTENT.when = r.value; syncWhen(); renderRecap(); }; });
+  document.querySelectorAll('input[name="tmode"]').forEach(function(r){
+    r.onchange = function(){ INTENT.timeMode = r.value; renderRecap(); }; });
+  ['dateOne','dateStart','dateEnd','prefTime','formation','otype'].forEach(function(id){
+    document.getElementById(id).addEventListener('input', renderRecap);
+    document.getElementById(id).addEventListener('change', renderRecap);
+  });
+  document.getElementById('lunch').addEventListener('change', renderRecap);
+  document.getElementById('prefTime').addEventListener('focus', function(){
+    document.querySelector('input[name="tmode"][value="from"]').checked = true;
+    INTENT.timeMode = 'from'; renderRecap();
+  });
+  syncWhen();
+
+  if(!document.querySelector('.dock')){
+    var d = document.createElement('div');
+    d.className = 'dock';
+    d.innerHTML = '<div class="dock-in"><div class="fm-short" id="recapShort"></div>'
+      + '<button type="button" class="send" id="send" disabled>Envoyer la demande</button></div>';
+    document.body.appendChild(d);
+    document.getElementById('send').addEventListener('click', send);
+  }
+
+  document.querySelectorAll('.chip').forEach(function(c){
+    c.addEventListener('click', function(){
+      document.querySelectorAll('.chip').forEach(function(x){ x.setAttribute('aria-pressed','false'); });
+      c.setAttribute('aria-pressed','true');
+      siteFilter = c.getAttribute('data-site');
+      renderTeams();
+    });
+  });
+  document.getElementById('q').addEventListener('input', renderTeams);
+  document.getElementById('all-on').addEventListener('click', function(){ bulkSelect(true); });
+  document.getElementById('all-off').addEventListener('click', function(){ bulkSelect(false); });
+  document.getElementById('type').addEventListener('change', function(){ syncLinkBox(); renderRecap(); });
+  syncLinkBox();
+  wireLeaders();
+
+  renderSub();
+  renderTeams();
+}
+
+/* Horaires de la pause déjeuner (réglés par le WFM dans Paramètres). */
+function pauseDef(){ return (RULES && RULES.lunch) || { start: '12:30', end: '13:30' }; }
+
+function fmCard(val, titre, texte, exemple){
+  return '<button type="button" class="fm-card" data-fmt="'+val+'"><b>'+titre+'</b>'
+    + '<span>'+texte+'</span><em>'+exemple+'</em></button>';
+}
+
+function syncWhen(){
+  var w = INTENT.when;
+  document.getElementById('when-date').style.display = (w==='date') ? '' : 'none';
+  document.getElementById('when-window').style.display = (w==='window') ? '' : 'none';
+}
+
+/* Sous-questions selon l'organisation choisie. */
+function renderSub(){
+  document.querySelectorAll('[data-fmt]').forEach(function(c){
+    c.classList.toggle('on', c.getAttribute('data-fmt') === INTENT.format); });
+  var box = document.getElementById('fm-sub');
+  var f = INTENT.format, h = '';
+
+  if(f === 'groups'){
+    h += '<div class="fm-subbox"><label>Comment former les groupes ?</label><div class="fm-radios">'
+      + fmRadio('by','count','Je choisis le nombre de groupes',
+          '<input type="number" id="gcount" min="2" value="'+INTENT.groupCount+'"> groupes, mélangés par le WFM pour protéger la production')
+      + fmRadio('by','team','Un groupe par équipe','Les membres d\'une même équipe restent ensemble')
+      + fmRadio('by','site','Un groupe par site','Site A, Site C, Site B… chacun de son côté')
+      + fmRadio('by','wfm','Le WFM décide','Il forme les groupes selon la charge de production')
+      + '</div>'
+      + '<label class="fm-check"><input type="checkbox" id="oneday"'+(INTENT.onePerDay?' checked':'')+'>'
+      + '<span><b>Un groupe par jour</b><span>Sinon, plusieurs groupes peuvent passer le même jour, '
+      + 'les uns après les autres.</span></span></label></div>';
+  } else if(f === 'series'){
+    h += '<div class="fm-subbox"><div class="grid g2"><div>'
+      + '<label for="nsess">Nombre de séances par personne</label>'
+      + '<input type="number" id="nsess" min="2" value="'+INTENT.sessions+'">'
+      + '<div class="hint">Une séance par jour, sur les jours possibles de la période.</div></div>'
+      + '<div><label>Tout le monde ensemble ?</label><div class="fm-radios">'
+      + fmRadio('sby','all','Oui, un seul groupe','')
+      + fmRadio('sby','count','Non, en <input type="number" id="scount" min="2" value="'
+          + INTENT.groupCount + '"> groupes','Chaque groupe suit toutes les séances')
+      + '</div></div></div></div>';
+  }
+  box.innerHTML = h;
+
+  if(f === 'groups'){
+    var r = box.querySelector('input[name="by"][value="'+INTENT.groupBy+'"]') ||
+            box.querySelector('input[name="by"][value="count"]');
+    r.checked = true;
+    box.querySelectorAll('input[name="by"]').forEach(function(x){
+      x.onchange = function(){ INTENT.groupBy = x.value; renderRecap(); }; });
+    var gc = document.getElementById('gcount');
+    gc.addEventListener('input', function(){ INTENT.groupCount = Math.max(1, +gc.value||1);
+      box.querySelector('input[name="by"][value="count"]').checked = true; INTENT.groupBy='count'; renderRecap(); });
+    document.getElementById('oneday').onchange = function(){ INTENT.onePerDay = this.checked; renderRecap(); };
+  }
+  if(f === 'series'){
+    var sb = INTENT.seriesGroups || 'all';
+    box.querySelector('input[name="sby"][value="'+sb+'"]').checked = true;
+    INTENT.seriesGroups = sb;
+    box.querySelectorAll('input[name="sby"]').forEach(function(x){
+      x.onchange = function(){ INTENT.seriesGroups = x.value; renderRecap(); }; });
+    var ns = document.getElementById('nsess');
+    ns.addEventListener('input', function(){ INTENT.sessions = Math.max(1, +ns.value||1); renderRecap(); });
+    var sc = document.getElementById('scount');
+    sc.addEventListener('input', function(){ INTENT.groupCount = Math.max(1, +sc.value||1);
+      box.querySelector('input[name="sby"][value="count"]').checked = true; INTENT.seriesGroups='count'; renderRecap(); });
+  }
+}
+
+function fmRadio(name, val, titre, detail){
+  return '<label class="fm-radio sm"><input type="radio" name="'+name+'" value="'+val+'"> <span><b>'
+    + titre + '</b>' + (detail ? '<span>'+detail+'</span>' : '') + '</span></label>';
+}
+
+/* Intention normalisee, telle qu'elle est envoyee et enregistree. */
+function currentIntent(){
+  var it = { format: INTENT.format, when: INTENT.when, timeMode: INTENT.timeMode };
+  if(INTENT.format === 'groups'){
+    it.groupBy = INTENT.groupBy; it.onePerDay = !!INTENT.onePerDay;
+    if(it.groupBy === 'count') it.groupCount = INTENT.groupCount;
+  }
+  if(INTENT.format === 'series'){
+    it.sessions = INTENT.sessions;
+    it.groupBy = INTENT.seriesGroups === 'count' ? 'count' : 'all';
+    if(it.groupBy === 'count') it.groupCount = INTENT.groupCount;
+  }
+  if(INTENT.when === 'date') it.date = document.getElementById('dateOne').value;
+  if(document.getElementById('lunch') && document.getElementById('lunch').checked) it.lunch = pauseDef();
+  return it;
+}
+
+function periodOf(){
+  if(INTENT.when === 'date'){
+    var d = document.getElementById('dateOne').value; return { start: d, end: d };
+  }
+  return { start: document.getElementById('dateStart').value, end: document.getElementById('dateEnd').value };
+}
+
+/* Jours ouvres utilisables dans la periode (jours choisis, sinon jours habituels). */
+function joursPossibles(start, end){
+  if(!start || !end || end < start) return 0;
+  var ok = PREF_DAYS.length ? PREF_DAYS : RULES.days, n = 0;
+  var d = new Date(+start.slice(0,4), +start.slice(5,7)-1, +start.slice(8,10));
+  var fin = new Date(+end.slice(0,4), +end.slice(5,7)-1, +end.slice(8,10));
+  var garde = 0;
+  while(d <= fin && garde++ < 400){
+    var j = d.getDay() === 0 ? 7 : d.getDay();
+    if(ok.indexOf(j) !== -1) n++;
+    d = new Date(d.getFullYear(), d.getMonth(), d.getDate()+1);
+  }
+  return n;
+}
+
+function dateLongue(iso){
+  if(!iso) return '…';
+  var d = new Date(+iso.slice(0,4), +iso.slice(5,7)-1, +iso.slice(8,10));
+  return JOURS_LONG[d.getDay()] + ' ' + d.getDate() + ' ' + MOIS_LONG[d.getMonth()];
+}
+
+/* Groupes previsibles, pour l'apercu. */
+function groupesPrevus(sel){
+  var n = sel.length, f = INTENT.format, out = [];
+  var parts = function(clef){
+    var o = {}; sel.forEach(function(p){ var k = clef(p); o[k] = (o[k]||0) + 1; });
+    return Object.keys(o).sort().map(function(k){ return { label: k, size: o[k] }; });
+  };
+  var parNombre = function(k){
+    k = Math.max(1, Math.min(k, n));
+    var base = Math.floor(n / k), reste = n % k;
+    for(var i = 0; i < k; i++) out.push({ label: 'Groupe ' + (i+1), size: base + (i < reste ? 1 : 0) });
+    return out;
+  };
+  if(!n || !f) return [];
+  if(f === 'all') return [{ label: 'Tout le monde', size: n }];
+  if(f === 'series') return INTENT.seriesGroups === 'count' ? parNombre(INTENT.groupCount)
+                                                            : [{ label: 'Tout le monde', size: n }];
+  if(INTENT.groupBy === 'count') return parNombre(INTENT.groupCount);
+  if(INTENT.groupBy === 'team') return parts(function(p){ return p.team + ' (' + p.site + ')'; });
+  if(INTENT.groupBy === 'site') return parts(function(p){ return p.site; });
+  return null;   // au choix du WFM
+}
+
+/* La phrase de recapitulatif + les incoherences detectees. */
+function buildRecap(){
+  var sel = selected(), n = sel.length, f = INTENT.format;
+  var dur = Math.max(5, parseInt(document.getElementById('duration').value,10) || 5);
+  var per = periodOf(), jp = joursPossibles(per.start, per.end);
+  var grp = groupesPrevus(sel), ng = grp ? grp.length : 0;
+  var alertes = [], txt = '';
+  var nom = (document.getElementById('formation').value || '').trim();
+
+  if(!n) return { html: '<p class="fm-empty">Coche d\'abord les participants (étape 2).</p>',
+                  text: '', alertes: [], ready: false, short: 'Aucun participant sélectionné' };
+  if(!f) return { html: '<p class="fm-empty">Choisis comment les participants suivent la formation (étape 3).</p>',
+                  text: '', alertes: [], ready: false,
+                  short: n + ' participant' + (n>1?'s':'') + ', organisation à choisir' };
+
+  txt += (nom ? '« ' + nom + ' » : ' : '');
+  if(f === 'all'){
+    txt += 'les <b>' + n + ' participants</b> suivent la formation <b>tous ensemble, en une seule séance</b> de '
+      + fmtDur(dur) + '.';
+    if(n > 40) alertes.push('Une séance de ' + n + ' personnes retire beaucoup de monde de la production '
+      + 'en même temps : le WFM pourra te proposer plusieurs groupes.');
+  } else if(f === 'groups'){
+    if(grp === null){
+      txt += 'les <b>' + n + ' participants</b> sont <b>répartis en groupes par le WFM</b>, '
+        + 'et chaque personne suit <b>une seule séance</b> de ' + fmtDur(dur) + '.';
+    } else {
+      var comment = INTENT.groupBy === 'team' ? ' (un par équipe)' : (INTENT.groupBy === 'site' ? ' (un par site)' : '');
+      txt += 'les <b>' + n + ' participants</b> sont répartis en <b>' + ng + ' groupe' + (ng>1?'s':'')
+        + comment + '</b>, et chaque personne suit <b>une seule séance</b> de ' + fmtDur(dur) + '.';
+      if(INTENT.groupBy === 'count' && INTENT.groupCount > n)
+        alertes.push('Tu demandes plus de groupes que de participants.');
+    }
+    if(INTENT.onePerDay) txt += ' <b>Un groupe par jour.</b>';
+    if(INTENT.onePerDay && ng > 1){
+      if(INTENT.when === 'date') alertes.push('« Un groupe par jour » sur une seule date n\'est pas possible : '
+        + 'choisis « Sur une période ».');
+      else if(jp && jp < ng) alertes.push('La période ne contient que ' + jp + ' jour' + (jp>1?'s':'')
+        + ' possible' + (jp>1?'s':'') + ' pour ' + ng + ' groupes : élargis-la ou ajoute des jours.');
+    }
+  } else if(f === 'series'){
+    var ens = INTENT.seriesGroups !== 'count';
+    txt += 'les <b>' + n + ' participants</b> suivent un <b>parcours de ' + INTENT.sessions + ' séances</b> de '
+      + fmtDur(dur) + ', <b>une par jour</b>, ' + (ens ? '<b>tous ensemble</b>.'
+      : 'en <b>' + ng + ' groupes</b> (chaque groupe suit toutes les séances).');
+    if(INTENT.when === 'date') alertes.push('Un parcours de ' + INTENT.sessions + ' séances demande '
+      + 'plusieurs jours : choisis « Sur une période ».');
+    else if(jp && jp < INTENT.sessions) alertes.push('La période ne contient que ' + jp + ' jour'
+      + (jp>1?'s':'') + ' possible' + (jp>1?'s':'') + ' pour ' + INTENT.sessions + ' séances.');
+  }
+
+  // Quand
+  if(INTENT.when === 'date'){
+    txt += ' Le <b>' + dateLongue(per.start) + '</b>';
+  } else {
+    txt += ' Entre le <b>' + dateLongue(per.start) + '</b> et le <b>' + dateLongue(per.end) + '</b>';
+    if(PREF_DAYS.length) txt += ', uniquement les <b>' + PREF_DAYS.map(function(d){
+      return DAYNAMES[d].toLowerCase(); }).join(', ') + '</b>';
+  }
+  txt += INTENT.timeMode === 'from'
+    ? ', à partir de <b>' + esc(document.getElementById('prefTime').value || '…') + '</b>.'
+    : ', horaire au choix du WFM.';
+
+  var pause = document.getElementById('lunch') && document.getElementById('lunch').checked;
+  if(pause){
+    var l1 = pauseDef().start, l2 = pauseDef().end;
+    txt += ' <b>Avec une pause déjeuner</b> de ' + esc(l1) + ' à ' + esc(l2)
+      + (dur > 60 ? ' (une séance qui tombe dessus sera coupée en deux autour)' : '') + '.';
+    if(INTENT.timeMode === 'from'){
+      var hDeb = document.getElementById('prefTime').value;
+      if(hDeb && l1 && l2 && hDeb >= l1 && hDeb < l2)
+        alertes.push('L\'heure de début (' + hDeb + ') tombe pendant la pause déjeuner.');
+    }
+  }
+
+  if(per.start && per.end && per.end < per.start) alertes.push('La date de fin est avant la date de début.');
+  if(!per.start || !per.end) alertes.push('Il manque ' + (INTENT.when === 'date' ? 'la date.' : 'les dates de la période.'));
+
+  // Apercu des groupes
+  var apercu = '';
+  if(grp && grp.length){
+    apercu = '<div class="fm-groups">' + grp.slice(0, 12).map(function(g){
+      return '<span><b>' + esc(g.label) + '</b>' + g.size + ' pers.</span>'; }).join('')
+      + (grp.length > 12 ? '<span><b>+' + (grp.length - 12) + '</b>autres</span>' : '') + '</div>';
+  }
+
+  var plain = txt.replace(/<[^>]+>/g, '').replace(/&amp;/g,'&');
+  plain = plain.charAt(0).toUpperCase() + plain.slice(1);
+  var html = '<p class="fm-sentence">' + txt.charAt(0).toUpperCase() + txt.slice(1) + '</p>' + apercu
+    + (alertes.length ? '<div class="note warn" style="display:block"><b>À vérifier</b><ul class="fm-list">'
+        + alertes.map(function(a){ return '<li>' + a + '</li>'; }).join('') + '</ul></div>'
+      : '<div class="fm-ok">&#10003; Si cette phrase décrit bien ce que tu veux, tu peux envoyer.</div>');
+
+  var short = n + ' participant' + (n>1?'s':'') + ', '
+    + (f === 'all' ? 'tous ensemble' : f === 'groups' ? (grp === null ? 'groupes au choix du WFM'
+        : ng + ' groupe' + (ng>1?'s':'') + (INTENT.onePerDay ? ', un par jour' : ''))
+       : 'parcours de ' + INTENT.sessions + ' séances') + ', ' + fmtDur(dur)
+    + (pause ? ', pause déjeuner' : '');
+  return { html: html, text: plain, alertes: alertes, ready: true, short: short };
+}
+
+function renderRecap(){
+  var box = document.getElementById('recap');
+  if(!box) return;
+  var r = buildRecap();
+  box.innerHTML = r.html;
+  var s = document.getElementById('recapShort');
+  if(s) s.innerHTML = '<b>Ta demande</b><span>' + esc(r.short) + '</span>'
+    + (r.alertes.length ? '<em>' + r.alertes.length + ' point' + (r.alertes.length>1?'s':'')
+      + ' à vérifier</em>' : '');
+  var btn = document.getElementById('send');
+  if(btn) btn.disabled = !r.ready;
+}
+
+/* Conserve le nom appele par renderTeams() apres chaque coche. */
+function stats(){ renderRecap(); }
+
+function fmtDur(min){
+  var hh = Math.floor(min/60), mm = min%60;
+  if(!hh) return mm+' min';
+  return hh+' h'+(mm ? ' '+(mm<10?'0':'')+mm : '');
+}
+
+function send(){
+  var btn = document.getElementById('send'), note = document.getElementById('note');
+  if(document.getElementById('ldr').value.trim()) addLeader();
+  var r = buildRecap(), sel = selected(), n = sel.length;
+  var per = periodOf(), it = currentIntent();
+  var grp = groupesPrevus(sel);
+  var tailleGroupe = it.format === 'all' ? n
+    : (grp && grp.length ? Math.max.apply(null, grp.map(function(g){ return g.size; })) : Math.min(n, 10));
+
+  var payload = {
+    formation:(document.getElementById('formation').value||'').trim(),
+    type:chosenType(),
+    experts:sel.map(function(p){ return {site:p.site,team:p.team,agg:p.agg,name:p.name}; }),
+    groupSize: Math.max(1, tailleGroupe),
+    duration:parseInt(document.getElementById('duration').value,10),
+    dateStart: per.start, dateEnd: per.end,
+    prefTime: INTENT.timeMode === 'from' ? document.getElementById('prefTime').value : '',
+    prefDays: INTENT.when === 'window' ? PREF_DAYS : [],
+    leaders:LEADERS,
+    link:(document.getElementById('elink').value||'').trim(),
+    repeat: it.format === 'series',
+    comment:(document.getElementById('comment').value||'').trim(),
+    intent: it,
+    summary: r.text
+  };
+
+  var miss = [];
+  if(!payload.formation) miss.push('le nom de la formation');
+  if(!it.format) miss.push('l\'organisation (étape 3)');
+  if(!LEADERS.length) miss.push('au moins un team leader en copie');
+  if(payload.type.toLowerCase().indexOf('e-learning')===0 && !payload.link) miss.push('le lien vers le e-learning');
+  if(document.getElementById('type').value.toLowerCase()==='autre'
+     && !(document.getElementById('otype').value||'').trim()) miss.push('la précision du type de séance');
+  if(!payload.dateStart || !payload.dateEnd) miss.push(INTENT.when === 'date' ? 'la date' : 'la période');
+  if(!(payload.duration>=5)) miss.push('la durée');
+  if(miss.length){
+    note.className = 'note err';
+    note.textContent = 'Il manque ' + miss.join(', ') + '.';
+    window.scrollTo({top:0,behavior:'smooth'});
+    return;
+  }
+  if(payload.dateEnd < payload.dateStart){
+    note.className = 'note err'; note.textContent = 'La date de fin doit suivre la date de début.'; return;
+  }
+  if(payload.dateStart < isoD(new Date())){
+    note.className = 'note err'; note.textContent = 'La période ne peut pas commencer dans le passé.';
+    window.scrollTo({top:0,behavior:'smooth'}); return;
+  }
+  if(r.alertes.length && !confirm('Points à vérifier :\n\n• ' + r.alertes.map(function(a){
+      return a.replace(/<[^>]+>/g,''); }).join('\n• ') + '\n\nEnvoyer quand même ?')) return;
+
+  btn.disabled = true; btn.textContent = 'Envoi...';
+
+  google.script.run
+    .withSuccessHandler(function(res){ pfInvalidate();
+      var dock = document.querySelector('.dock'); if(dock) dock.remove();
+      document.getElementById('app').innerHTML =
+        '<div class="done"><div class="mark">&#10003;</div><h2>Demande envoyée</h2>'
+      + '<p class="fm-sentence" style="max-width:60ch;margin:10px auto 18px">' + esc(r.text) + '</p>'
+      + '<p style="margin:0 auto 22px;max-width:52ch;color:var(--muted);font-size:14px">'
+      + 'Le WFM construit le planning à partir de cette phrase et te renvoie une proposition à confirmer.</p>'
+      + '<button type="button" class="send" onclick="location.reload()">Faire une autre demande</button></div>';
+      window.scrollTo({top:0});
+    })
+    .withFailureHandler(function(e){
+      btn.disabled = false; btn.textContent = 'Envoyer la demande';
+      note.className = 'note err'; note.textContent = e.message;
+      window.scrollTo({top:0,behavior:'smooth'});
+    })
+    .submitRequest(payload);
+}
+
+
+/* ---- Team leaders ---- */
+function validEmail(e){ return /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e); }
+
+function renderLeaders(){
+  var box = document.getElementById('ldrs');
+  if(!box) return;
+  box.innerHTML = LEADERS.map(function(e,i){
+    return '<span class="ldrchip">'+esc(e)
+      + '<button type="button" data-rm="'+i+'" title="Retirer">&#10005;</button></span>';
+  }).join('');
+  box.querySelectorAll('[data-rm]').forEach(function(b){
+    b.onclick = function(){
+      LEADERS.splice(+b.getAttribute('data-rm'),1);
+      renderLeaders();
+    };
+  });
+}
+
+function addLeader(){
+  var inp = document.getElementById('ldr');
+  var raw = (inp.value||'').trim().replace(/[,;]+$/,'');
+  if(!raw) return;
+  var note = document.getElementById('note');
+  var ajoutes = 0;
+  raw.split(/[,;\s]+/).filter(Boolean).forEach(function(e){
+    e = e.toLowerCase();
+    if(!validEmail(e)){
+      note.className = 'note err';
+      note.textContent = 'Adresse invalide : ' + e;
+      return;
+    }
+    if(LEADERS.indexOf(e) === -1){ LEADERS.push(e); ajoutes++; }
+  });
+  if(ajoutes){ inp.value = ''; note.className = 'note'; }
+  renderLeaders();
+}
+
+function wireLeaders(){
+  var inp = document.getElementById('ldr');
+  if(!inp) return;
+  inp.addEventListener('keydown', function(e){
+    if(e.key === 'Enter' || e.key === ','){ e.preventDefault(); addLeader(); }
+  });
+  inp.addEventListener('blur', function(){ if(inp.value.trim()) addLeader(); });
+  renderLeaders();
+}
+
+
+/* Personnes affichees, selon le filtre site et la recherche. */
+function displayed(){
+  var q=(document.getElementById('q').value||'').toLowerCase();
+  return DATA.filter(function(p){
+    if(siteFilter !== 'ALL' && p.site !== siteFilter) return false;
+    if(q && p.name.toLowerCase().indexOf(q) < 0) return false;
+    return true;
+  });
+}
+
+function bulkSelect(on){
+  displayed().forEach(function(p){
+    if(on) SEL[key(p)] = true; else delete SEL[key(p)];
+  });
+  renderTeams();
+}
+
+function syncLinkBox(){
+  var t = document.getElementById('type').value.toLowerCase();
+  var link = document.getElementById('linkbox');
+  var other = document.getElementById('otherbox');
+  if(link) link.style.display = (t.indexOf('e-learning') === 0) ? '' : 'none';
+  if(other) other.style.display = (t === 'autre') ? '' : 'none';
+}
+
+/* « Autre » est remplace par la precision saisie : le bilan reste exploitable. */
+function chosenType(){
+  var t = document.getElementById('type').value;
+  if(t.toLowerCase() !== 'autre') return t;
+  var p = (document.getElementById('otype').value || '').trim();
+  return p ? 'Autre — ' + p : 'Autre';
+}
+
+function renderTeams(){
+  var q = (document.getElementById('q').value||'').toLowerCase();
+  var groups = {}, order = [];
+  DATA.forEach(function(p){
+    if(siteFilter !== 'ALL' && p.site !== siteFilter) return;
+    if(q && p.name.toLowerCase().indexOf(q) < 0) return;
+    var k = p.site+'||'+p.team;
+    if(!groups[k]){ groups[k] = []; order.push(k); }
+    groups[k].push(p);
+  });
+  order.sort();
+
+  var box = document.getElementById('teams');
+  var tot = displayed().length;
+  var lbl = document.getElementById('shown');
+  if(lbl) lbl.textContent = tot + ' personne' + (tot>1?'s':'')
+    + (siteFilter==='ALL' ? '' : ' sur ' + siteFilter);
+  if(!order.length){
+    box.innerHTML = '<div class="hint" style="padding:16px 2px">Personne ne correspond.</div>';
+    return;
+  }
+
+  var h = '';
+  order.forEach(function(k){
+    var parts = k.split('||'), site = parts[0], team = parts[1];
+    var list = groups[k].slice().sort(function(a,b){ return a.name.localeCompare(b.name,'fr'); });
+    var n = list.filter(function(p){ return SEL[key(p)]; }).length;
+    var cls = 'team' + ((q||n) ? ' open':'') + (n ? ' sel':'');
+    h += '<div class="'+cls+'">'
+      +  '<button type="button" class="team-hd" aria-expanded="'+((q||n)?'true':'false')+'">'
+      +    '<span class="rail"></span><span class="caret">&#9654;</span>'
+      +    '<span class="team-site">'+esc(site)+'</span>'
+      +    '<span class="team-name">'+esc(team)+'</span>'
+      +    '<span class="team-count">'+list.length+' pers.</span>'
+      +    (n ? '<span class="pill">'+n+'</span>' : '')
+      +  '</button><div class="team-bd">'
+      +    '<div class="bulk"><button type="button" class="lnk" data-all="1">Tout cocher</button>'
+      +      '<button type="button" class="lnk" data-all="0">Tout decocher</button></div>'
+      +    '<div class="people">';
+    list.forEach(function(p){
+      var kk = key(p);
+      h += '<label class="person"><input type="checkbox" data-k="'+esc(kk)+'"'
+        +  (SEL[kk]?' checked':'') + '><span class="nm">'+esc(p.name)+'</span>'
+        +  '<span class="agg">'+esc(p.agg)+'</span></label>';
+    });
+    h += '</div></div></div>';
+  });
+  box.innerHTML = h;
+
+  box.querySelectorAll('.team-hd').forEach(function(hd){
+    hd.addEventListener('click', function(){
+      var t = hd.parentNode, open = t.classList.toggle('open');
+      hd.setAttribute('aria-expanded', open ? 'true':'false');
+    });
+  });
+  box.querySelectorAll('input[type=checkbox]').forEach(function(cb){
+    cb.addEventListener('change', function(){
+      var kk = cb.getAttribute('data-k');
+      if(cb.checked) SEL[kk] = true; else delete SEL[kk];
+      refreshTeam(cb.closest('.team')); stats();
+    });
+  });
+  box.querySelectorAll('.lnk').forEach(function(b){
+    b.addEventListener('click', function(e){
+      e.stopPropagation();
+      var on = b.getAttribute('data-all') === '1', t = b.closest('.team');
+      t.querySelectorAll('input[type=checkbox]').forEach(function(cb){
+        cb.checked = on;
+        var kk = cb.getAttribute('data-k');
+        if(on) SEL[kk] = true; else delete SEL[kk];
+      });
+      refreshTeam(t); stats();
+    });
+  });
+  stats();
+}
+
+function refreshTeam(t){
+  if(!t) return;
+  var n = t.querySelectorAll('input[type=checkbox]:checked').length;
+  var hd = t.querySelector('.team-hd'), pill = hd.querySelector('.pill');
+  if(n > 0) t.classList.add('sel'); else t.classList.remove('sel');
+  if(n){
+    if(pill) pill.textContent = n;
+    else { var s = document.createElement('span'); s.className='pill'; s.textContent=n; hd.appendChild(s); }
+  } else if(pill) pill.remove();
+}
+
+/* ================= Calendrier (lecture seule) ================= */
+
+var CALW = null, CALTAB = false, SITEF = null;   // sites coches
+var AGGF = null;                                // agregats coches
+var DAYN = ['','Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi','Dimanche'];
+
+var AGG_PALETTE = [
+  {bg:'#E8E1FF', bd:'#7C5CFC', tx:'#2E1F7A', solid:'#7C5CFC'},
+  {bg:'#DCEBFB', bd:'#3F7FBF', tx:'#123F63', solid:'#3F7FBF'},
+  {bg:'#D7F0E5', bd:'#1E8E6A', tx:'#0A4E3A', solid:'#1E8E6A'},
+  {bg:'#FFE9D0', bd:'#C77A18', tx:'#7A4A05', solid:'#C77A18'},
+  {bg:'#FBDDE6', bd:'#C2405F', tx:'#7C1F35', solid:'#C2405F'},
+  {bg:'#E7F0D8', bd:'#6E9433', tx:'#3F5A18', solid:'#6E9433'},
+  {bg:'#D9EFEE', bd:'#1E8580', tx:'#0B4B48', solid:'#1E8580'},
+  {bg:'#F0E1F8', bd:'#8B4BB5', tx:'#521A72', solid:'#8B4BB5'},
+  {bg:'#E1E6F8', bd:'#4257B2', tx:'#1F2C6B', solid:'#4257B2'},
+  {bg:'#FAE2D6', bd:'#B45F2E', tx:'#6E3617', solid:'#B45F2E'}
+];
+function aggColor(n){
+  var h=0, x=String(n||'-');
+  for(var i=0;i<x.length;i++) h=(h*31+x.charCodeAt(i))>>>0;
+  return AGG_PALETTE[h % AGG_PALETTE.length];
+}
+function mainAgg(s){
+  var b='', n=-1;
+  Object.keys(s.aggs||{}).forEach(function(a){ if(s.aggs[a]>n){ n=s.aggs[a]; b=a; } });
+  return b || '\u2014';
+}
+function aggSum(s){
+  return Object.keys(s.aggs).sort(function(a,b){ return s.aggs[b]-s.aggs[a]; })
+    .map(function(a){ return a+' \u00d7'+s.aggs[a]; }).join(' \u00b7 ');
+}
+function pad(n){ return (n<10?'0':'')+n; }
+function isoD(d){ return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()); }
+function mondayOf(d){
+  var n=d.getDay(), diff=(n===0?-6:1-n);
+  return isoD(new Date(d.getFullYear(),d.getMonth(),d.getDate()+diff));
+}
+function shift(s,k){ var p=s.split('-'); return isoD(new Date(+p[0],+p[1]-1,+p[2]+k)); }
+function toMin(s){ var m=String(s).match(/(\d{1,2})[:hH](\d{2})/); return m?(+m[1])*60+(+m[2]):0; }
+function minTo(m){ return pad(Math.floor(m/60))+':'+pad(m%60); }
+function frShort(i){
+  var M=['janv','fevr','mars','avr','mai','juin','juil','aout','sept','oct','nov','dec'];
+  var p=i.split('-'); return (+p[2])+' '+M[+p[1]-1];
+}
+function frDate(i){
+  var J=['dimanche','lundi','mardi','mercredi','jeudi','vendredi','samedi'];
+  var M=['janvier','fevrier','mars','avril','mai','juin','juillet','aout',
+         'septembre','octobre','novembre','decembre'];
+  var p=i.split('-'); var d=new Date(+p[0],+p[1]-1,+p[2]);
+  return J[d.getDay()]+' '+d.getDate()+' '+M[d.getMonth()];
+}
+
+
+function switchTab(tab){
+  if(tab === true) tab = 'cal';
+  if(tab === false) tab = 'form';
+  CALTAB = (tab === 'cal');
+
+  ['form','cal','stats'].forEach(function(x){
+    document.getElementById('tab-'+x).setAttribute('aria-selected', tab===x);
+  });
+  document.getElementById('app').style.display     = (tab==='form') ? '' : 'none';
+  document.getElementById('calview').style.display = (tab==='cal')  ? '' : 'none';
+  document.getElementById('statview').style.display= (tab==='stats')? '' : 'none';
+
+  var dock = document.querySelector('.dock');
+  if(dock) dock.style.display = (tab==='form') ? '' : 'none';
+
+  if(tab==='cal'){ if(!CALW) loadCal(mondayOf(new Date())); else drawCal(); }
+  if(tab==='stats' && !STATS) loadStats();
+  window.scrollTo({top:0});
+}
+
+function loadCal(monday){
+  var box = document.getElementById('calview');
+  if(!pfHas('getWeekPublic', [monday])){
+    if(document.getElementById('calroot')) calLoading(true);
+    else box.innerHTML = '<div class="state">Chargement du calendrier...</div>';
+  }
+  pfGet('getWeekPublic', [monday], function(w){
+      CALW = w; drawCal();
+      pfPrefetch('getWeekPublic', [cvShift(monday, 7)]);
+      pfPrefetch('getWeekPublic', [cvShift(monday, -7)]);
+    }, function(e){
+      box.innerHTML = '<div class="panel"><div class="note err">'+esc(e.message)+'</div></div>';
+    }, { isCurrent: function(){ return CALTAB && CALW && CALW.monday === monday; } });
+}
+
+/* Calendrier : rendu par CalendarCore.html (partage avec les autres ecrans). */
+function drawCal(){
+  // Les agregats des personnes selectionnees dans « Ma demande » sont mis en avant
+  var mine = {};
+  selected().forEach(function(p){ mine[p.agg] = 1; });
+  var aggsSel = Object.keys(mine).sort();
+
+  var box = document.getElementById('calview');
+  box.innerHTML = '<div class="panel cv-panel" id="calroot"></div>';
+  calMount(document.getElementById('calroot'), CALW, {
+    onNav: loadCal,
+    onOpen: showSession,
+    badge: function(s){ return s.mine ? 'Ma demande' : ''; },
+    isDim: aggsSel.length ? function(s){
+      return !Object.keys(s.aggs || {}).some(function(a){ return mine[a]; }); } : null,
+    banner: aggsSel.length
+      ? 'Les formations qui touchent tes agrégats sélectionnés (<b>' + esc(aggsSel.join(', '))
+        + '</b>) sont mises en avant, les autres sont estompées.'
+      : 'Astuce : sélectionne des participants dans « Ma demande » pour voir en un coup d\'œil '
+        + 'les formations qui touchent leurs agrégats.'
+  });
+}
+
+function showSession(s){
+  var body = '';
+  if(s.mine && s.members.length){
+    var byAgg = {};
+    s.members.forEach(function(m){ (byAgg[m.agg]=byAgg[m.agg]||[]).push(m); });
+    body = Object.keys(byAgg).sort(function(a,b){ return byAgg[b].length-byAgg[a].length; })
+      .map(function(a){
+        var c = aggColor(a);
+        return '<div class="agblock" style="border-color:'+c.bd+'">'
+          + '<div class="agh" style="background:'+c.bg+';color:'+c.tx+'">'
+          + esc(a)+' &middot; '+byAgg[a].length+' personne(s)</div><div class="agl">'
+          + byAgg[a].map(function(x){
+              return '<div>'+esc(x.name)+' <span class="meta">'+esc(x.site)
+                + ' / '+esc(x.team)+'</span></div>'; }).join('')
+          + '</div></div>';
+      }).join('');
+  } else {
+    body = Object.keys(s.aggs).sort().map(function(a){
+      var c = aggColor(a);
+      return '<div class="agblock" style="border-color:'+c.bd+'">'
+        + '<div class="agh" style="background:'+c.bg+';color:'+c.tx+'">'
+        + esc(a)+' &middot; '+s.aggs[a]+' personne(s)</div></div>';
+    }).join('')
+    + '<p class="hint">Les noms ne sont visibles que sur tes propres demandes.</p>';
+  }
+
+  var m = document.createElement('div');
+  m.className = 'modal';
+  m.innerHTML = '<div class="sheetbox"><h3>'+esc(s.formation)+'</h3>'
+    + '<div class="sub">'+esc(frDate(s.date))+' &middot; '+esc(s.start)+'&ndash;'+esc(s.end)
+    + ' &middot; '+s.count+' participant(s)'
+    + (s.status.indexOf('Confirm')===0?'':' &middot; en attente de confirmation')+'</div>'
+    + body
+    + '<div style="margin-top:18px"><button class="btn" id="x-close">Fermer</button></div></div>';
+  document.body.appendChild(m);
+  document.getElementById('x-close').onclick = function(){ m.remove(); };
+  m.onclick = function(e){ if(e.target===m) m.remove(); };
+}
+
+
+/* ================= Statistiques ================= */
+/* Le rendu est dans Dashboard.html (partage avec l'ecran WFM). */
+
+var STATS = null;
+var DASH = { days: 91, site: '' };
+
+function loadStats(){
+  var box = document.getElementById('statview');
+  var p = dashRange(DASH.days), args = [p.from, p.to, DASH.site], vue = JSON.stringify(args);
+  if(!pfHas('trainingStatsPublic', args)) box.innerHTML = '<div class="state">Calcul des statistiques...</div>';
+  pfGet('trainingStatsPublic', args, function(r){
+      STATS = r;
+      box.innerHTML = dashboardHtml(r, { admin: false, days: DASH.days, site: DASH.site });
+      wireDashboard(box, function(ch){
+        if('days' in ch) DASH.days = ch.days;
+        if('site' in ch) DASH.site = ch.site;
+        loadStats();
+      });
+    }, function(e){
+      box.innerHTML = '<div class="panel"><div class="note err">'+esc(e.message)+'</div></div>';
+    }, { fresh: 60000, isCurrent: function(){
+      var d = dashRange(DASH.days); return box.style.display !== 'none' && JSON.stringify([d.from, d.to, DASH.site]) === vue; } });
+}
+
+document.getElementById('tab-form').onclick  = function(){ switchTab('form'); };
+document.getElementById('tab-cal').onclick   = function(){ switchTab('cal'); };
+document.getElementById('tab-stats').onclick = function(){ switchTab('stats'); };
+
+
+/* Thème : sélecteur dans le bandeau, calendrier redessiné à chaque changement. */
+pfThemeMount(document.querySelector('.masthead .brandbar'));
+document.addEventListener('pf-theme', function(){
+  if (typeof CV !== 'undefined' && CV && document.body.contains(CV.root)) calDraw();
+});
+</script>
+</body>
+</html>

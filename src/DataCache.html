@@ -1,0 +1,62 @@
+<script>
+/* ================= Cache de lecture (écrans site managers et TL) =================
+   Chaque aller-retour Apps Script coûte 1 à 3 s. Ici :
+     • ce qui a déjà été chargé s'affiche tout de suite, puis est revérifié en
+       arrière-plan ; si ça a changé, l'écran est redessiné (s'il est toujours affiché) ;
+     • pfPrefetch charge en silence ce qui sera probablement ouvert ensuite ;
+     • toute écriture appelle pfInvalidate() : l'écran suivant vient du serveur.
+   L'écran WFM (Admin) a son propre cache, branché sur sa fonction call().            */
+var PF_STORE = {}, PF_INFLIGHT = {};
+function pfKey(fn, args){ return fn + '|' + JSON.stringify(args || []); }
+function pfClone(v){ return v == null ? v : JSON.parse(JSON.stringify(v)); }
+function pfInvalidate(){ PF_STORE = {}; }
+function pfSeed(fn, args, v){ if (v != null) PF_STORE[pfKey(fn, args)] = { v: v, at: Date.now() }; }
+function pfHas(fn, args){ return !!PF_STORE[pfKey(fn, args)]; }
+
+/* Appel serveur dédoublonné : deux demandes identiques en vol = un seul appel. */
+function pfFetch(fn, args, ok, ko){
+  var k = pfKey(fn, args), f = PF_INFLIGHT[k];
+  if (f){ f.ok.push(ok); if (ko) f.ko.push(ko); return; }
+  f = PF_INFLIGHT[k] = { ok: [ok], ko: ko ? [ko] : [] };
+  var gen = PF_STORE;            // une écriture pendant l'appel rend la réponse périmée
+  var r = google.script.run
+    .withSuccessHandler(function(v){
+      delete PF_INFLIGHT[k];
+      if (gen === PF_STORE) PF_STORE[k] = { v: v, at: Date.now() };
+      f.ok.forEach(function(cb){ cb(v); });
+    })
+    .withFailureHandler(function(e){
+      delete PF_INFLIGHT[k];
+      f.ko.forEach(function(cb){ cb(e); });
+    });
+  r[fn].apply(r, args || []);
+}
+
+/* Lecture avec cache. o.fresh : âge (ms) sous lequel on ne revérifie pas (20 s par défaut).
+   o.isCurrent() : la mise à jour d'arrière-plan n'est dessinée que si l'écran est encore
+   celui-là (et sans fenêtre ouverte ni glisser en cours). */
+function pfGet(fn, args, ok, ko, o){
+  o = o || {};
+  var hit = PF_STORE[pfKey(fn, args)];
+  if (hit){
+    ok(pfClone(hit.v), true);
+    if (Date.now() - hit.at < (o.fresh || 20000)) return;
+    var avant = JSON.stringify(hit.v);
+    pfFetch(fn, args, function(v){
+      if (JSON.stringify(v) === avant) return;
+      if (o.isCurrent && !o.isCurrent()) return;
+      if (document.querySelector('.modal') || document.body.classList.contains('dragging-sess')) return;
+      ok(pfClone(v), false);
+    });
+    return;
+  }
+  pfFetch(fn, args, function(v){ ok(pfClone(v), false); }, ko);
+}
+
+/* Préchargement silencieux. */
+function pfPrefetch(fn, args, maxAge){
+  var hit = PF_STORE[pfKey(fn, args)];
+  if (hit && Date.now() - hit.at < (maxAge || 60000)) return;
+  pfFetch(fn, args, function(){});
+}
+</script>

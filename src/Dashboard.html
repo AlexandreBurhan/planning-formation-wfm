@@ -1,0 +1,432 @@
+<style>
+  /* ============ Tableau de bord (partagé Admin + Index) ============
+     Une phrase qui résume, puis une question par bloc :
+     quand ? qui est mobilisé ? où ? quoi ? quels jours ?            */
+
+  .db{display:flex;flex-direction:column;gap:18px}
+
+  /* ---- Filtres ---- */
+  .db-bar{display:flex;flex-wrap:wrap;gap:14px 30px;align-items:center;background:var(--surface,#fff);
+    border:1px solid var(--line);border-radius:14px;padding:12px 16px}
+  .db-bar-g{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .db-bar-l{font-size:13px;font-weight:600;color:var(--muted)}
+  .db-seg{display:inline-flex;flex-wrap:wrap;gap:2px;background:var(--violet-050);
+    border-radius:10px;padding:3px}
+  .db-seg button{border:0;background:transparent;border-radius:8px;padding:7px 13px;
+    font-family:var(--body);font-size:13px;font-weight:600;color:var(--violet-700);cursor:pointer}
+  .db-seg button:hover{background:rgba(255,255,255,.6)}
+  .db-seg button[aria-pressed="true"]{background:var(--surface,#fff);color:var(--ink);
+    box-shadow:0 1px 3px rgba(var(--shadow-rgb,30,22,80),.16)}
+
+  /* ---- La phrase-résumé : l'élément fort de la page ---- */
+  .db-hero{background:var(--mast-a,#3D2BA8);color:#DCD4FF;border-radius:18px;
+    padding:28px 30px 24px}
+  .db-story{font-family:var(--display);font-weight:500;font-size:clamp(20px,2.4vw,27px);
+    line-height:1.4;margin:0;max-width:52ch;letter-spacing:-.01em}
+  .db-n{color:#fff;font-weight:700;font-size:1.3em;letter-spacing:-.02em;white-space:nowrap}
+  .db-sub{margin:12px 0 0;font-size:15px;color:#C9BEFF;max-width:62ch}
+  .db-sub b{color:#fff;font-weight:600}
+  .db-deltas{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:20px}
+  .db-delta{background:rgba(255,255,255,.12);color:#fff;border-radius:999px;
+    padding:6px 13px;font-size:13px;font-weight:600}
+  .db-delta span{opacity:.75;font-weight:500;margin-right:4px}
+  .db-deltas small{font-size:12.5px;color:#C9BEFF;margin-left:4px}
+
+  /* ---- Blocs ---- */
+  .db-card{background:var(--surface,#fff);border:1px solid var(--line);border-radius:14px;padding:20px 22px}
+  .db-h{font-family:var(--display);font-weight:700;font-size:17px;margin:0;color:var(--ink)}
+  .db-q{font-size:13.5px;color:var(--muted);margin:3px 0 18px}
+  .db-2{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:18px}
+  .db-none{font-size:13.5px;color:var(--muted);margin:0}
+
+  /* ---- Colonnes dans le temps ---- */
+  .db-cc-bars{display:flex;align-items:flex-end;gap:4px;height:170px;
+    border-bottom:1px solid var(--line)}
+  .db-c{flex:1;min-width:0;height:100%;display:flex;flex-direction:column;
+    justify-content:flex-end;align-items:center}
+  .db-c i{display:block;width:100%;max-width:46px;background:var(--violet-600);
+    border-radius:5px 5px 0 0;transform-origin:bottom;animation:db-grow .5s ease-out both}
+  .db-c i.z{background:var(--line);height:2px!important;border-radius:1px}
+  .db-c b{font-size:11.5px;font-weight:600;color:var(--violet-700);margin-bottom:4px}
+  .db-cc-x{display:flex;gap:4px;margin-top:6px}
+  .db-cc-x span{flex:1;min-width:0;text-align:center;font-size:11px;color:var(--muted);
+    white-space:nowrap;overflow:visible}
+  @keyframes db-grow{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+
+  /* ---- Barres horizontales ---- */
+  .db-hbs{display:flex;flex-direction:column;gap:14px}
+  .db-hb-t{display:flex;align-items:baseline;gap:10px;margin-bottom:6px}
+  .db-hb-n{font-size:14px;font-weight:600;display:flex;align-items:center;gap:8px;
+    overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .db-hb-n i{width:10px;height:10px;border-radius:3px;flex:none}
+  .db-hb-t b{margin-left:auto;font-family:var(--display);font-size:15px;white-space:nowrap}
+  .db-hb-t b small{font-family:var(--body);font-size:12px;font-weight:500;color:var(--muted)}
+  .db-track{display:block;height:10px;background:var(--violet-050);border-radius:999px;overflow:hidden}
+  .db-track i{display:block;height:100%;border-radius:999px;background:var(--violet-600)}
+
+  /* ---- Jauges de mobilisation ---- */
+  .db-legend{display:flex;flex-wrap:wrap;gap:16px;font-size:12.5px;color:var(--muted);
+    margin:-6px 0 16px}
+  .db-legend span{display:inline-flex;align-items:center;gap:6px}
+  .db-legend i{width:10px;height:10px;border-radius:50%}
+  .db-gs{display:flex;flex-direction:column;gap:14px}
+  .db-g{display:grid;grid-template-columns:minmax(120px,190px) 1fr 74px;gap:14px;align-items:center}
+  .db-g-name b{display:block;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .db-g-name span{font-size:12px;color:var(--muted)}
+  .db-g-track{position:relative;height:14px;background:var(--violet-050);border-radius:999px;
+    overflow:hidden}
+  .db-g-track i{position:absolute;left:0;top:0;bottom:0;border-radius:999px}
+  .db-g-track em{position:absolute;top:0;bottom:0;width:0;border-left:1.5px dashed rgba(var(--shadow-rgb,30,22,80),.22)}
+  .db-g-val{font-family:var(--display);font-weight:700;font-size:18px;text-align:right}
+  .db-ok i,.db-legend .ok{background:var(--green)}   .db-ok .db-g-val{color:var(--green)}
+  .db-mid i,.db-legend .mid{background:#D98A1B}     .db-mid .db-g-val{color:var(--amber)}
+  .db-high i,.db-legend .high{background:var(--red)} .db-high .db-g-val{color:var(--red)}
+  .db-na .db-g-val{color:var(--muted);font-size:15px}
+  .db-note{font-size:12.5px;color:var(--muted);margin:16px 0 0;max-width:70ch}
+
+  /* ---- Jours de la semaine ---- */
+  .db-wd{display:flex;gap:12px;align-items:flex-end;height:150px}
+  .db-wd div{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;
+    align-items:center;gap:6px}
+  .db-wd i{display:block;width:100%;max-width:64px;background:var(--violet-150);
+    border-radius:8px 8px 3px 3px;transform-origin:bottom;animation:db-grow .5s ease-out both}
+  .db-wd .top i{background:var(--violet-600)}
+  .db-wd b{font-family:var(--display);font-size:16px}
+  .db-wd span{font-size:12.5px;color:var(--muted);font-weight:600}
+  .db-wd .top span{color:var(--violet-700)}
+
+  /* ---- Origine (WFM) ---- */
+  .db-stack{display:flex;height:22px;border-radius:999px;overflow:hidden;gap:2px;margin-bottom:16px}
+  .db-stack i{display:block;height:100%}
+  .db-olist{display:flex;flex-direction:column;gap:10px}
+  .db-olist div{display:flex;align-items:center;gap:10px;font-size:14px}
+  .db-olist i{width:11px;height:11px;border-radius:3px;flex:none}
+  .db-olist b{margin-left:auto;font-family:var(--display)}
+  .db-olist small{color:var(--muted);font-size:12.5px;min-width:42px;text-align:right}
+
+  /* ---- Team leaders (WFM) ---- */
+  .db-tl{display:flex;gap:20px;align-items:center;flex-wrap:wrap;margin-bottom:16px}
+  .db-ring{width:104px;height:104px;flex:none}
+  .db-tl p{margin:0;font-size:14px;max-width:34ch;line-height:1.5}
+  .db-tlrow{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--line);
+    font-size:14px}
+  .db-tlrow .who{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .db-tlrow .nb{color:var(--muted);font-size:12.5px;white-space:nowrap}
+  .db-pill{font-size:12px;font-weight:600;border-radius:999px;padding:3px 10px;white-space:nowrap}
+  .db-pill.ok{background:var(--green-bg);color:var(--green)}
+  .db-pill.mid{background:var(--amber-bg);color:var(--amber)}
+  .db-pill.high{background:var(--red-bg);color:var(--red)}
+  .db-pill.na{background:var(--violet-050);color:var(--muted)}
+  .db-warn{font-size:12px;color:var(--amber);font-weight:600;white-space:nowrap}
+
+  /* ---- Vide ---- */
+  .db-empty{text-align:center;padding:46px 22px}
+  .db-empty .db-h{margin-bottom:6px}
+
+  @media(max-width:700px){
+    .db-hero{padding:22px 20px}
+    .db-g{grid-template-columns:1fr 64px;gap:6px 12px}
+    .db-g-name{grid-column:1 / -1}
+    .db-cc-x span{font-size:10px}
+  }
+  @media(prefers-reduced-motion:reduce){.db-c i,.db-wd i{animation:none}}
+</style>
+
+<script>
+/* Injecté dans Admin et Index, qui définissent esc(). Repli par sécurité. */
+if (typeof esc !== 'function') {
+  window.esc = function (s) {
+    return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) {
+      return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c];
+    });
+  };
+}
+
+/* ---- Réglages lisibles (à ajuster sans toucher au reste) ---- */
+var DASH_SEUILS = { vert: 2, orange: 5 };   // % du temps de l'agrégat passé en formation
+var DASH_PERIODES = [[30, '30 jours'], [91, '3 mois'], [182, '6 mois'], [365, '12 mois']];
+var DASH_COULEURS = ['#6B4EFF', '#1E8E6A', '#C77A18', '#3F7FBF', '#C2405F', '#8B4BB5',
+                     '#1E8580', '#B45F2E'];
+var DASH_ORIGINES = {
+  'Planifié':   { label: 'Planifiées par le WFM', color: '#6B4EFF' },
+  'Déclaré TL': { label: 'Déclarées par les team leaders', color: '#1E8E6A' },
+  'Manuel WFM': { label: 'Ajoutées à la main', color: '#C77A18' }
+};
+
+function dashPad(n){ return (n < 10 ? '0' : '') + n; }
+function dashIso(d){ return d.getFullYear() + '-' + dashPad(d.getMonth() + 1) + '-' + dashPad(d.getDate()); }
+
+/** Période glissante qui se termine aujourd'hui. */
+function dashRange(days){
+  var t = new Date();
+  var f = new Date(t.getFullYear(), t.getMonth(), t.getDate() - days + 1);
+  return { from: dashIso(f), to: dashIso(t) };
+}
+
+/** 1234.5 → « 1 234,5 » */
+function dashNum(x){
+  if (x === null || x === undefined) return '—';
+  var p = String(x).split('.');
+  return p[0].replace(/\B(?=(\d{3})+(?!\d))/g, '\u202f') + (p[1] ? ',' + p[1] : '');
+}
+function dashHours(h){ return dashNum(h >= 100 ? Math.round(h) : h); }
+function dashPlural(n, s, p){ return n > 1 ? (p || s + 's') : s; }
+
+function dashPeriodText(days){
+  var m = { 30: 'les 30 derniers jours', 91: 'les 3 derniers mois',
+            182: 'les 6 derniers mois', 365: 'les 12 derniers mois' };
+  return m[days] || ('les ' + days + ' derniers jours');
+}
+function dashPrevText(days){
+  var m = { 30: 'aux 30 jours précédents', 91: 'aux 3 mois précédents',
+            182: 'aux 6 mois précédents', 365: 'aux 12 mois précédents' };
+  return m[days] || 'à la période précédente';
+}
+
+function dashLevel(pct){
+  if (pct === null || pct === undefined) return 'na';
+  if (pct < DASH_SEUILS.vert) return 'ok';
+  if (pct <= DASH_SEUILS.orange) return 'mid';
+  return 'high';
+}
+
+/* ======================= Rendu ======================= */
+
+function dashboardHtml(r, o){
+  o = o || {};
+  var k = r.kpi || {};
+  var h = '<div class="db">' + dashControls(r, o);
+
+  if (!k.sessions){
+    h += '<div class="db-card db-empty"><h3 class="db-h">Aucune séance confirmée sur '
+      + esc(dashPeriodText(o.days)) + (o.site ? ' à ' + esc(o.site) : '') + '</h3>'
+      + '<p class="db-q" style="margin:0">Choisis une période plus longue ou un autre site.</p></div></div>';
+    return h;
+  }
+
+  h += dashHero(r, o);
+
+  var rythme = { day: 'jour par jour', week: 'semaine par semaine', month: 'mois par mois' };
+  h += dashCard('Activité ' + (rythme[r.grain] || ''),
+                'Nombre de séances confirmées sur la période.',
+                dashColumns(r.timeline || []));
+
+  h += dashCard('Temps de production mobilisé',
+                'Part du temps de chaque agrégat passée en formation. Plus la barre est longue, '
+                + 'plus la production est sollicitée.',
+                dashGauges(r.byAgg || []));
+
+  h += '<div class="db-2">'
+    + dashCard('Par site', 'Personnes formées dans chaque site.',
+        dashHBars(r.bySite || [], 'participants', 'pers.', true))
+    + dashCard('Types de séance', 'Ce qui occupe le calendrier.',
+        dashHBars((r.byType || []).slice(0, 6), 'sessions', dashPlural(2, 'séance'), false))
+    + '</div>';
+
+  h += dashCard('Jours les plus chargés', 'Séances par jour de la semaine.',
+                dashWeekdays(r.byWeekday || []));
+
+  if (o.admin){
+    h += '<div class="db-2">'
+      + dashCard('Origine des séances', 'Qui les a mises au calendrier.', dashOrigin(r.byOrigin || []))
+      + dashCard('Déclarations des team leaders',
+                 'Une séance déclarée tard remplit le calendrier après coup.',
+                 dashTL(k, r.byDeclarer || []))
+      + '</div>';
+  }
+  return h + '</div>';
+}
+
+function dashCard(titre, question, corps){
+  return '<section class="db-card"><h3 class="db-h">' + titre + '</h3>'
+    + '<p class="db-q">' + question + '</p>' + corps + '</section>';
+}
+
+function dashControls(r, o){
+  var h = '<div class="db-bar"><div class="db-bar-g"><span class="db-bar-l">Période</span>'
+    + '<div class="db-seg">';
+  DASH_PERIODES.forEach(function (p){
+    h += '<button type="button" data-dash-days="' + p[0] + '" aria-pressed="'
+      + (o.days === p[0]) + '">' + p[1] + '</button>';
+  });
+  h += '</div></div><div class="db-bar-g"><span class="db-bar-l">Site</span><div class="db-seg">'
+    + '<button type="button" data-dash-site="" aria-pressed="' + (!o.site) + '">Tous</button>';
+  (r.sites || []).forEach(function (s){
+    h += '<button type="button" data-dash-site="' + esc(s) + '" aria-pressed="'
+      + (o.site === s) + '">' + esc(s) + '</button>';
+  });
+  return h + '</div></div></div>';
+}
+
+function dashHero(r, o){
+  var k = r.kpi, p = r.prev || {};
+  var verbe = k.sessions > 1 ? 'ont réuni' : 'a réuni';
+  var h = '<section class="db-hero"><p class="db-story">Sur ' + esc(dashPeriodText(o.days))
+    + (o.site ? ' à ' + esc(o.site) : '') + ', '
+    + '<span class="db-n">' + dashNum(k.sessions) + '</span> '
+    + dashPlural(k.sessions, 'séance') + ' ' + verbe + ' '
+    + '<span class="db-n">' + dashNum(k.experts) + '</span> '
+    + dashPlural(k.experts, 'personne') + ', soit '
+    + '<span class="db-n">' + dashHours(k.hours) + '&nbsp;h</span> de temps agent.</p>';
+
+  var top = (r.byAgg || []).filter(function (a){ return a.shrink !== null; })[0];
+  if (top){
+    h += '<p class="db-sub">L\'agrégat le plus sollicité est <b>' + esc(top.key) + '</b>, avec <b>'
+      + dashNum(top.shrink) + '&nbsp;%</b> de son temps passé en formation.</p>';
+  }
+
+  h += '<div class="db-deltas">'
+    + dashDelta('Séances', k.sessions, p.sessions)
+    + dashDelta('Personnes', k.experts, p.experts)
+    + dashDelta('Heures', k.hours, p.hours)
+    + '<small>par rapport ' + esc(dashPrevText(o.days)) + '</small></div>';
+  return h + '</section>';
+}
+
+function dashDelta(label, cur, prev){
+  var txt;
+  if (!prev) txt = cur ? 'nouveau' : 'stable';
+  else {
+    var pct = Math.round((cur - prev) / prev * 100);
+    txt = pct === 0 ? 'stable' : (pct > 0 ? '▲ +' + pct : '▼ −' + Math.abs(pct)) + '&nbsp;%';
+  }
+  return '<span class="db-delta"><span>' + label + '</span>' + txt + '</span>';
+}
+
+function dashColumns(pts){
+  if (!pts.length) return '<p class="db-none">Pas de données sur la période.</p>';
+  var max = Math.max.apply(null, pts.map(function (p){ return p.sessions; })) || 1;
+  var n = pts.length, pas = Math.max(1, Math.ceil(n / 7));
+  var bars = '', xs = '';
+  pts.forEach(function (p, i){
+    var hPct = Math.max(2, Math.round(p.sessions / max * 100));
+    bars += '<div class="db-c" title="' + esc(p.label) + ' : ' + p.sessions + ' '
+      + dashPlural(p.sessions, 'séance') + '">'
+      + (p.sessions && n <= 31 ? '<b>' + p.sessions + '</b>' : '')
+      + '<i' + (p.sessions ? ' style="height:' + hPct + '%;animation-delay:' + (i * 12) + 'ms"'
+                           : ' class="z"') + '></i></div>';
+    xs += '<span>' + (i % pas === 0 ? esc(p.label) : '') + '</span>';
+  });
+  return '<div class="db-cc-bars">' + bars + '</div><div class="db-cc-x">' + xs + '</div>';
+}
+
+function dashHBars(list, field, unite, couleurs){
+  if (!list.length) return '<p class="db-none">Aucune donnée.</p>';
+  var max = Math.max.apply(null, list.map(function (x){ return x[field]; })) || 1;
+  return '<div class="db-hbs">' + list.map(function (x, i){
+    var c = couleurs ? DASH_COULEURS[i % DASH_COULEURS.length] : 'var(--violet-600)';
+    return '<div><div class="db-hb-t"><span class="db-hb-n">'
+      + (couleurs ? '<i style="background:' + c + '"></i>' : '') + esc(x.key) + '</span>'
+      + '<b>' + dashNum(x[field]) + ' <small>' + unite + '</small></b></div>'
+      + '<span class="db-track"><i style="width:' + Math.round(x[field] / max * 100)
+      + '%;background:' + c + '"></i></span></div>';
+  }).join('') + '</div>';
+}
+
+function dashGauges(list){
+  if (!list.length) return '<p class="db-none">Aucune donnée.</p>';
+  var maxPct = Math.max.apply(null, list.map(function (a){ return a.shrink || 0; }));
+  var echelle = Math.max(10, Math.ceil(maxPct));   // la barre pleine = échelle %
+  var pos = function (v){ return (v / echelle * 100).toFixed(1) + '%'; };
+
+  var h = '<div class="db-legend">'
+    + '<span><i class="ok"></i>Faible, moins de ' + DASH_SEUILS.vert + '&nbsp;%</span>'
+    + '<span><i class="mid"></i>À surveiller, jusqu\'à ' + DASH_SEUILS.orange + '&nbsp;%</span>'
+    + '<span><i class="high"></i>Élevé, au-delà de ' + DASH_SEUILS.orange + '&nbsp;%</span></div>'
+    + '<div class="db-gs">';
+
+  list.forEach(function (a){
+    var niv = dashLevel(a.shrink);
+    h += '<div class="db-g db-' + niv + '" title="' + esc(a.key) + ' : ' + dashHours(a.hours)
+      + ' h de formation sur environ ' + dashNum(a.capacity) + ' h disponibles">'
+      + '<div class="db-g-name"><b>' + esc(a.key) + '</b><span>'
+      + a.participants + ' ' + dashPlural(a.participants, 'participation') + ', '
+      + dashHours(a.hours) + ' h</span></div>'
+      + '<div class="db-g-track">'
+      + (a.shrink !== null ? '<i style="width:' + pos(Math.min(a.shrink, echelle)) + '"></i>' : '')
+      + '<em style="left:' + pos(DASH_SEUILS.vert) + '"></em>'
+      + '<em style="left:' + pos(DASH_SEUILS.orange) + '"></em></div>'
+      + '<div class="db-g-val">' + (a.shrink === null ? 'n/d' : dashNum(a.shrink) + '&nbsp;%') + '</div>'
+      + '</div>';
+  });
+  return h + '</div><p class="db-note">Calcul : heures de formation de l\'agrégat divisées par '
+    + 'son effectif actuel × 35 h par semaine. C\'est un ordre de grandeur, pas un décompte '
+    + 'contractuel. « n/d » : agrégat absent de l\'effectif actuel.</p>';
+}
+
+function dashWeekdays(arr){
+  var noms = ['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi', 'Dimanche'];
+  var idx = [0, 1, 2, 3, 4];
+  if (arr[5]) idx.push(5);
+  if (arr[6]) idx.push(6);
+  var max = Math.max.apply(null, idx.map(function (i){ return arr[i] || 0; })) || 1;
+  return '<div class="db-wd">' + idx.map(function (i, j){
+    var v = arr[i] || 0;
+    return '<div class="' + (v === max && v ? 'top' : '') + '"><b>' + v + '</b>'
+      + '<i style="height:' + Math.max(3, Math.round(v / max * 100)) + '%;animation-delay:'
+      + (j * 40) + 'ms"></i><span>' + noms[i].slice(0, 3) + '.</span></div>';
+  }).join('') + '</div>';
+}
+
+function dashOrigin(list){
+  if (!list.length) return '<p class="db-none">Aucune donnée.</p>';
+  var tot = list.reduce(function (s, x){ return s + x.sessions; }, 0) || 1;
+  var info = function (x, i){
+    return DASH_ORIGINES[x.key] || { label: x.key, color: DASH_COULEURS[(i + 3) % DASH_COULEURS.length] };
+  };
+  return '<div class="db-stack">' + list.map(function (x, i){
+      return '<i style="flex:' + x.sessions + ';background:' + info(x, i).color + '" title="'
+        + esc(info(x, i).label) + '"></i>';
+    }).join('') + '</div><div class="db-olist">' + list.map(function (x, i){
+      return '<div><i style="background:' + info(x, i).color + '"></i>' + esc(info(x, i).label)
+        + '<b>' + x.sessions + '</b><small>' + Math.round(x.sessions / tot * 100) + '&nbsp;%</small></div>';
+    }).join('') + '</div>';
+}
+
+function dashTL(k, rows){
+  if (!k.tlSessions){
+    return '<p class="db-none">Aucune séance déclarée par un team leader sur la période.</p>';
+  }
+  var v = k.freshRate === null ? 0 : k.freshRate;
+  var niv = v >= 70 ? 'ok' : (v >= 40 ? 'mid' : 'high');
+  var coul = { ok: 'var(--green)', mid: '#D98A1B', high: 'var(--red)' }[niv];
+  var R = 42, C = 2 * Math.PI * R;
+  var h = '<div class="db-tl"><svg class="db-ring" viewBox="0 0 104 104" role="img" aria-label="'
+    + v + ' % déclarées en temps réel">'
+    + '<circle cx="52" cy="52" r="' + R + '" fill="none" stroke-width="12" style="stroke:var(--violet-050,#F5F2FF)"/>'
+    + '<circle cx="52" cy="52" r="' + R + '" fill="none" stroke="' + coul + '" stroke-width="12" '
+    + 'stroke-linecap="round" stroke-dasharray="' + (C * v / 100).toFixed(1) + ' ' + C.toFixed(1)
+    + '" transform="rotate(-90 52 52)"/>'
+    + '<text x="52" y="59" text-anchor="middle" font-size="22" font-weight="700" style="fill:var(--ink,#1E1650)" '
+    + 'font-family="Bricolage Grotesque, system-ui, sans-serif">' + v + '%</text></svg>'
+    + '<p><b>' + v + '&nbsp;%</b> des ' + k.tlSessions + ' ' + dashPlural(k.tlSessions, 'séance')
+    + ' déclarées par les team leaders l\'ont été en temps réel, moins de 2 h après la fin.'
+    + (k.conflicts ? ' <span class="db-warn">' + k.conflicts + ' '
+        + dashPlural(k.conflicts, 'chevauchement') + ' signalé' + (k.conflicts > 1 ? 's' : '')
+        + '.</span>' : '') + '</p></div>';
+
+  h += rows.map(function (d){
+    var n2 = d.freshShare === null ? 'na' : (d.freshShare >= 70 ? 'ok' : (d.freshShare >= 40 ? 'mid' : 'high'));
+    var nom = String(d.who).split('@')[0].replace(/[._]/g, ' ');
+    return '<div class="db-tlrow"><span class="who" title="' + esc(d.who) + '">' + esc(nom) + '</span>'
+      + '<span class="nb">' + d.sessions + ' ' + dashPlural(d.sessions, 'séance') + '</span>'
+      + (d.conflicts ? '<span class="db-warn">⚠ ' + d.conflicts + '</span>' : '')
+      + '<span class="db-pill ' + n2 + '">'
+      + (d.freshShare === null ? 'n/d' : d.freshShare + '&nbsp;% à temps') + '</span></div>';
+  }).join('');
+  return h;
+}
+
+/* ======================= Interactions ======================= */
+
+/** onChange reçoit { days: 91 } ou { site: 'Site C' }. */
+function wireDashboard(root, onChange){
+  if (!root) return;
+  root.querySelectorAll('[data-dash-days]').forEach(function (b){
+    b.onclick = function (){ onChange({ days: +b.getAttribute('data-dash-days') }); };
+  });
+  root.querySelectorAll('[data-dash-site]').forEach(function (b){
+    b.onclick = function (){ onChange({ site: b.getAttribute('data-dash-site') }); };
+  });
+}
+</script>
